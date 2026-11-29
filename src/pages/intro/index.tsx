@@ -1,5 +1,5 @@
 import React from 'react';
-import { Typography, Card, Space, Divider } from 'antd';
+import { Typography, Card, Divider } from 'antd';
 import LessonShell from '../../components/lesson/LessonShell';
 import { TranslateBlock, PlainTalk, StepExplain, SelfQuiz } from '../../components/lesson/explain';
 import { PipelineFigure } from '../../components/lesson/figures';
@@ -72,18 +72,27 @@ const IntroPage: React.FC = () => (
     <PipelineFigure />
 
     <Title level={3}>二、为什么不能直接用 Java 读懂它？</Title>
-    <Paragraph>
-      因为一个方法从「人写的代码」变成「机器执行的东西」，中间隔了三层，每一层都丢掉了一部分
-      "人能看懂的信息"。看同一个加法方法的三层样子：
-    </Paragraph>
-    <Card size="small" style={{ background: '#fbfcfe' }}>
-      <Space wrap size={[16, 8]}>
-        <Text><Text strong>变量名</Text> → 没了，只剩 v0、p1</Text>
-        <Text><Text strong>类型</Text> → 变成符号，I 就是 int</Text>
-        <Text><Text strong>表达式</Text> → 拆成单步指令，a+b 变成 add-int</Text>
-      </Space>
-    </Card>
-
+    <Paragraph>同一个加法方法，每往下一层就丢掉一些「人能看懂的信息」：</Paragraph>
+    <figure style={{ margin: '0 0 12px' }}>
+      <svg viewBox="0 0 760 150" style={{ width: '100%', maxWidth: 760, height: 'auto', display: 'block' }}>
+        {[
+          { y: 6, label: '变量名', java: 'a, b', smali: 'v0 / p1 / p2', c: '#ff4d4f', tail: '名字被抹掉了' },
+          { y: 50, label: '类型', java: 'int', smali: 'I', c: '#fa8c16', tail: '变成单字母符号' },
+          { y: 94, label: '表达式', java: 'a + b', smali: 'add-int v0, p1, p2', c: '#722ed1', tail: '拆成一条一条指令' },
+        ].map((row) => (
+          <g key={row.label}>
+            <text x={8} y={row.y + 22} fontSize={12} fontWeight={700} fill="#595959">{row.label}</text>
+            <rect x={80} y={row.y} width={170} height={30} rx={6} fill="#e6f7ff" stroke="#1890ff" />
+            <text x={165} y={row.y + 20} textAnchor="middle" fontSize={12} fontFamily="monospace" fill="#096dd9">{row.java}</text>
+            <text x={262} y={row.y + 21} fontSize={14} fill="#bfbfbf">→</text>
+            <rect x={282} y={row.y} width={210} height={30} rx={6} fill="#fff1f0" stroke={row.c} />
+            <text x={387} y={row.y + 20} textAnchor="middle" fontSize={12} fontFamily="monospace" fill={row.c}>{row.smali}</text>
+            <text x={504} y={row.y + 20} fontSize={11.5} fill="#8c8c8c">= {row.tail}</text>
+          </g>
+        ))}
+        <text x={8} y={142} fontSize={11} fill="#bfbfbf">左：Java 里的写法　右：Smali 里对应的样子</text>
+      </svg>
+    </figure>
     <Divider />
 
     <Title level={3}>三、读懂 Smali 需要学会哪几件事？</Title>
