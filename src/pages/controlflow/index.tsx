@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { Typography, Card, Row, Col, Select, Tag, Space, Alert, Button, Slider } from 'antd';
-import { StepForwardOutlined, StepBackwardOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  StepForwardOutlined,
+  StepBackwardOutlined,
+  ReloadOutlined,
+  PlayCircleOutlined,
+  PauseCircleOutlined,
+} from '@ant-design/icons';
 import CodePane from '../../components/smali/CodePane';
 import { runSmali } from '../../engine/executor';
 import { Int } from '../../engine/types';
@@ -239,6 +245,7 @@ const ControlFlowPage: React.FC = () => {
     [example]
   );
   const [stepIdx, setStepIdx] = useState(0);
+  const [playing, setPlaying] = useState(false);
 
   const currentStepInfo = result.steps[Math.min(stepIdx, result.steps.length - 1)];
   const activeLine = currentStepInfo && currentStepInfo.index > 0 ? currentStepInfo.line : undefined;
@@ -260,6 +267,29 @@ const ControlFlowPage: React.FC = () => {
     );
     return loose?.id ?? null;
   }, [activeLine, example]);
+
+  // 自动播放
+  useEffect(() => {
+    if (!playing) return;
+    const total = result.steps.length;
+    const t = setInterval(() => {
+      setStepIdx((i) => {
+        if (i >= total - 1) return i;
+        return i + 1;
+      });
+    }, 1400);
+    return () => clearInterval(t);
+  }, [playing, result.steps.length]);
+
+  // 播放到末尾自动停止
+  useEffect(() => {
+    if (playing && stepIdx >= result.steps.length - 1) setPlaying(false);
+  }, [playing, stepIdx, result.steps.length]);
+
+  // 切换示例时停止播放
+  useEffect(() => {
+    setPlaying(false);
+  }, [selected]);
 
   // ① 静态层：只在切换示例时重绘一次（含入场动画）
   useEffect(() => {
@@ -477,16 +507,39 @@ const ControlFlowPage: React.FC = () => {
               size="small"
               icon={<StepBackwardOutlined />}
               disabled={stepIdx <= 0}
-              onClick={() => goStep(stepIdx - 1)}
+              onClick={() => {
+                setPlaying(false);
+                goStep(stepIdx - 1);
+              }}
             />
             <Button
               size="small"
               type="primary"
+              icon={playing ? <PauseCircleOutlined /> : <PlayCircleOutlined />}
+              onClick={() => {
+                if (stepIdx >= result.steps.length - 1) setStepIdx(0);
+                setPlaying(!playing);
+              }}
+            >
+              {playing ? '暂停' : '播放'}
+            </Button>
+            <Button
+              size="small"
               icon={<StepForwardOutlined />}
               disabled={stepIdx >= result.steps.length - 1}
-              onClick={() => goStep(stepIdx + 1)}
+              onClick={() => {
+                setPlaying(false);
+                goStep(stepIdx + 1);
+              }}
             />
-            <Button size="small" icon={<ReloadOutlined />} onClick={() => goStep(0)} />
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={() => {
+                setPlaying(false);
+                goStep(0);
+              }}
+            />
             <Text type="secondary" style={{ fontSize: 12 }}>
               第 {Math.min(stepIdx + 1, result.steps.length)} / {result.steps.length} 步
             </Text>

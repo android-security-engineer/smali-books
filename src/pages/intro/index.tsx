@@ -2,7 +2,7 @@ import React from 'react';
 import { Typography, Card, Divider } from 'antd';
 import LessonShell from '../../components/lesson/LessonShell';
 import { TranslateBlock, PlainTalk, StepExplain, SelfQuiz } from '../../components/lesson/explain';
-import { PipelineFigure } from '../../components/lesson/figures';
+import PipelineAnimFigure from '../../components/lesson/PipelineAnimFigure';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -69,7 +69,7 @@ const IntroPage: React.FC = () => (
       逆向工作（改逻辑、去广告、脱壳、找加密）的起点。
     </Paragraph>
 
-    <PipelineFigure />
+    <PipelineAnimFigure />
 
     <Title level={3}>二、为什么不能直接用 Java 读懂它？</Title>
     <Paragraph>同一个加法方法，每往下一层就丢掉一些「人能看懂的信息」：</Paragraph>

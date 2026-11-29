@@ -174,20 +174,86 @@ const RegisterPage: React.FC = () => {
           把寄存器算清楚。这一页给你两件工具：<Text strong>真实示例的寄存器图</Text>和<Text strong>自己参数的寄存器计算器</Text>。
         </Paragraph>
 
-        <Alert
-          type="info"
-          showIcon
-          message="四条规则，背下来就够用"
-          description={
-            <Space orientation="vertical" size={2} style={{ width: '100%' }}>
-              <Text>① <Text strong>总寄存器数 = .locals 声明的局部数 + 参数占用的个数</Text></Text>
-              <Text>② 参数按顺序占用<b>最后</b>那几个寄存器：p0 的编号永远等于 .locals 的值</Text>
-              <Text>③ 实例方法的 <Text strong>p0 = this</Text>；静态方法没有 this，p0 是第一个参数</Text>
-              <Text>④ <Text strong>long / double 各占 2 个寄存器</Text>，会让后面的编号整体后移</Text>
-            </Space>
-          }
-          style={{ marginBottom: 20 }}
-        />
+        {/* 四条规则：直接画出来 */}
+        <Card size="small" title={<Space><span>📏</span><Text strong>四条规则（看图就懂）</Text></Space>} style={{ marginBottom: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 }}>
+            {[
+              {
+                no: '①',
+                text: '总数 = 局部 + 参数',
+                fig: (
+                  <svg viewBox="0 0 290 44" style={{ width: '100%', height: 44 }}>
+                    <rect x={0} y={6} width={62} height={30} rx={5} fill="#e6f7ff" stroke="#1890ff" />
+                    <text x={31} y={25} textAnchor="middle" fontSize={10.5} fill="#1890ff">.locals 2</text>
+                    <text x={70} y={26} fontSize={13} fill="#8c8c8c">+</text>
+                    <rect x={84} y={6} width={58} height={30} rx={5} fill="#f6ffed" stroke="#52c41a" />
+                    <text x={113} y={25} textAnchor="middle" fontSize={10.5} fill="#52c41a">参数 2</text>
+                    <text x={150} y={26} fontSize={13} fill="#8c8c8c">=</text>
+                    <rect x={164} y={6} width={52} height={30} rx={5} fill="#f9f0ff" stroke="#722ed1" strokeWidth={2} />
+                    <text x={190} y={26} textAnchor="middle" fontSize={13} fontWeight={700} fill="#722ed1">4 个</text>
+                  </svg>
+                ),
+              },
+              {
+                no: '②',
+                text: '参数排在最后，p0 就是 v(locals)',
+                fig: (
+                  <svg viewBox="0 0 290 44" style={{ width: '100%', height: 44 }}>
+                    <rect x={0} y={6} width={42} height={30} rx={5} fill="#e6f7ff" stroke="#1890ff" />
+                    <text x={21} y={25} textAnchor="middle" fontSize={10} fill="#1890ff">v0</text>
+                    <rect x={48} y={6} width={42} height={30} rx={5} fill="#e6f7ff" stroke="#1890ff" />
+                    <text x={69} y={25} textAnchor="middle" fontSize={10} fill="#1890ff">v1</text>
+                    <rect x={96} y={4} width={46} height={34} rx={5} fill="#f6ffed" stroke="#52c41a" strokeWidth={2} />
+                    <text x={119} y={19} textAnchor="middle" fontSize={10} fill="#52c41a">v2</text>
+                    <text x={119} y={32} textAnchor="middle" fontSize={9} fill="#389e0d">= p0</text>
+                    <rect x={148} y={4} width={46} height={34} rx={5} fill="#f6ffed" stroke="#52c41a" strokeWidth={2} />
+                    <text x={171} y={19} textAnchor="middle" fontSize={10} fill="#52c41a">v3</text>
+                    <text x={171} y={32} textAnchor="middle" fontSize={9} fill="#389e0d">= p1</text>
+                    <text x={200} y={26} fontSize={9.5} fill="#8c8c8c">← 参数区</text>
+                  </svg>
+                ),
+              },
+              {
+                no: '③',
+                text: '实例方法 p0 = this',
+                fig: (
+                  <svg viewBox="0 0 290 44" style={{ width: '100%', height: 44 }}>
+                    <rect x={0} y={8} width={96} height={26} rx={5} fill="#f9f0ff" stroke="#722ed1" />
+                    <text x={48} y={26} textAnchor="middle" fontSize={10} fill="#722ed1">实例: p0=this</text>
+                    <rect x={104} y={8} width={96} height={26} rx={5} fill="#f6ffed" stroke="#52c41a" />
+                    <text x={152} y={26} textAnchor="middle" fontSize={10} fill="#52c41a">静态: p0=参数</text>
+                    <text x={204} y={24} fontSize={11} fill="#8c8c8c">看 static</text>
+                  </svg>
+                ),
+              },
+              {
+                no: '④',
+                text: 'long/double 占两格',
+                fig: (
+                  <svg viewBox="0 0 290 44" style={{ width: '100%', height: 44 }}>
+                    <rect x={0} y={6} width={42} height={30} rx={5} fill="#fff7e6" stroke="#fa8c16" strokeWidth={2} />
+                    <text x={21} y={25} textAnchor="middle" fontSize={10} fill="#fa8c16">p0</text>
+                    <rect x={46} y={6} width={42} height={30} rx={5} fill="#fff7e6" stroke="#fa8c16" strokeDasharray="4,3" />
+                    <text x={67} y={25} textAnchor="middle" fontSize={9} fill="#fa8c16">p1(高)</text>
+                    <text x={94} y={26} fontSize={12} fill="#8c8c8c">→</text>
+                    <rect x={118} y={6} width={42} height={30} rx={5} fill="#fff7e6" stroke="#fa8c16" strokeWidth={2} />
+                    <text x={139} y={25} textAnchor="middle" fontSize={10} fill="#fa8c16">p2</text>
+                    <text x={166} y={26} fontSize={9} fill="#8c8c8c">下一个参数跳过 p1</text>
+                  </svg>
+                ),
+              },
+            ].map((r) => (
+              <div key={r.no} style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: '8px 10px' }}>
+
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: '#262626', marginBottom: 2 }}>
+                  <span style={{ color: '#1890ff', marginRight: 4 }}>{r.no}</span>
+                  {r.text}
+                </div>
+                {r.fig}
+              </div>
+            ))}
+          </div>
+        </Card>
 
         {/* 第一部分：真实示例 */}
         <Card

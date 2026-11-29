@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Typography, Card, Row, Col, Input, Space, Tag, Alert } from 'antd';
+import { Typography, Card, Row, Col, Input, Space, Tag } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import LessonShell from '../../components/lesson/LessonShell';
 import { PlainTalk, SelfQuiz } from '../../components/lesson/explain';
-import { MiniIconFigure } from '../../components/lesson/figures';
+import { termFigure } from '../../components/lesson/miniFigures';
 
-const { Paragraph, Text } = Typography;
+const { Text } = Typography;
 
 interface Term {
   key: string;
@@ -226,19 +226,19 @@ const GlossaryPage: React.FC = () => {
         </Space>
       </Card>
 
-      {/* 三个最核心的术语：先用图钉住 */}
-      <Card size="small" title="先看这三个图，术语就立住了" style={{ marginBottom: 16 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+      {/* 四个最核心的术语：先用图钉住 */}
+      <Card size="small" title="先看这四张图，术语就立住了" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
           {[
-            { k: 'register' as const, t: '寄存器', d: '所有数据都存在这种小格子里' },
-            { k: 'invoke' as const, t: 'invoke + move-result', d: '调方法要两步：先调，再取返回值' },
-            { k: 'descriptor' as const, t: '类型描述符', d: 'I 就是 int，J 是 long' },
-            { k: 'branch' as const, t: '条件跳转', d: '条件成立才跳，所以 if 是反的' },
+            { k: 'register', t: '寄存器', d: '所有数据都存在这种小格子里' },
+            { k: 'move-result', t: 'invoke + move-result', d: '调方法两步：先调，再取返回值' },
+            { k: 'descriptor', t: '类型描述符', d: 'I 就是 int，J 是 long' },
+            { k: 'v-p', t: 'v / p 寄存器', d: '同一格子的两个名字' },
           ].map((x) => (
-            <div key={x.k} style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 10, textAlign: 'center' }}>
-              <MiniIconFigure kind={x.k} />
-              <div style={{ fontWeight: 600, fontSize: 13, marginTop: 2 }}>{x.t}</div>
-              <div style={{ fontSize: 11.5, color: '#8c8c8c' }}>{x.d}</div>
+            <div key={x.k} style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 8 }}>
+              {termFigure(x.k)}
+              <div style={{ fontWeight: 600, fontSize: 12.5, marginTop: 4 }}>{x.t}</div>
+              <div style={{ fontSize: 11, color: '#8c8c8c' }}>{x.d}</div>
             </div>
           ))}
         </div>
@@ -250,39 +250,34 @@ const GlossaryPage: React.FC = () => {
             <div
               style={{
                 border: '1px solid #f0f0f0',
-                borderLeft: '4px solid #1890ff',
-                borderRadius: 8,
-                padding: '12px 14px',
+                borderRadius: 10,
+                padding: '10px 12px',
                 height: '100%',
                 background: '#fff',
+                display: 'flex',
+                gap: 12,
+                alignItems: 'flex-start',
               }}
             >
-              <Space wrap>
-                <Text strong style={{ fontSize: 15, fontFamily: 'Menlo, Consolas, monospace' }}>
+              {/* 左：迷你示意图 */}
+              <div style={{ width: 132, flexShrink: 0 }}>
+                <div style={{ transform: 'scale(0.9)', transformOrigin: 'top left' }}>
+                  {termFigure(t.key)}
+                </div>
+              </div>
+              {/* 右：名字 + 一句人话 */}
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <Text strong style={{ fontSize: 14.5, fontFamily: 'Menlo, Consolas, monospace' }}>
                   {t.name}
                 </Text>
-                <Tag>{t.category}</Tag>
-              </Space>
-              <Paragraph style={{ margin: '6px 0 0', fontSize: 13 }}>{t.plain}</Paragraph>
-              {t.example && (
-                <div
-                  style={{
-                    marginTop: 6,
-                    fontFamily: 'Menlo, Consolas, monospace',
-                    fontSize: 12,
-                    background: '#fafafa',
-                    padding: '5px 8px',
-                    borderRadius: 4,
-                    color: '#595959',
-                    wordBreak: 'break-all',
-                  }}
-                >
-                  {t.example}
-                </div>
-              )}
-              {t.caution && (
-                <Alert type="warning" showIcon title={t.caution} style={{ marginTop: 8, fontSize: 12 }} />
-              )}
+                <Tag style={{ marginLeft: 6 }}>{t.category}</Tag>
+                <div style={{ fontSize: 12.5, color: '#262626', marginTop: 4, lineHeight: 1.55 }}>{t.plain}</div>
+                {t.caution && (
+                  <div style={{ marginTop: 6, fontSize: 11.5, color: '#cf1322', background: '#fff1f0', borderRadius: 4, padding: '3px 6px' }}>
+                    ⚠ {t.caution}
+                  </div>
+                )}
+              </div>
             </div>
           </Col>
         ))}

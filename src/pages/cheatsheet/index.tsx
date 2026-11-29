@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Typography, Card, Row, Col, Input, Tag, Space, Alert, Empty } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
+import { instructionFamilyFigure } from '../../components/lesson/miniFigures';
 import LessonShell from '../../components/lesson/LessonShell';
 
 const { Title, Paragraph, Text } = Typography;
@@ -362,16 +363,25 @@ const CheatsheetPage: React.FC = () => {
                       background: '#fff',
                     }}
                   >
-                    <div
-                      style={{
-                        fontFamily: 'Menlo, Consolas, monospace',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        color: cat.color,
-                        wordBreak: 'break-all',
-                      }}
-                    >
-                      {insn.op}
+                    <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                      {/* 左：迷你示意图 */}
+                      <div style={{ width: 118, flexShrink: 0 }}>
+                        {instructionFamilyFigure(insn.op, cat.key)}
+                      </div>
+                      {/* 右：指令名 + 说明 */}
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div
+                          style={{
+                            fontFamily: 'Menlo, Consolas, monospace',
+                            fontSize: 12.5,
+                            fontWeight: 600,
+                            color: cat.color,
+                            wordBreak: 'break-all',
+                          }}
+                        >
+                          {insn.op}
+                        </div>
+                      </div>
                     </div>
                     {insn.format && (
                       <Tag style={{ marginTop: 6, fontFamily: 'monospace' }} color="default">
