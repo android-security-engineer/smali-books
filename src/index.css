@@ -1,0 +1,60 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d9d9d9;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #bfbfbf;
+}
+
+/* D3 SVG 动画兼容 */
+svg text {
+  user-select: none;
+}
+
+/* 代码区域 */
+.code-line {
+  transition: all 0.3s ease;
+}
+
+.code-line:hover {
+  background: rgba(24, 144, 255, 0.04);
+}
+
+/* 卡片悬停效果 */
+.ant-card-hoverable:hover {
+  transform: translateY(-4px);
+  transition: transform 0.3s ease;
+}
+
+/* 步骤条样式 */
+.ant-steps-item-description {
+  max-width: 200px !important;
+}

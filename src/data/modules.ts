@@ -1,0 +1,60 @@
+import type { TeachingModule } from '../types';
+
+export const teachingModules: TeachingModule[] = [
+  {
+    id: 'register',
+    title: '寄存器模型',
+    description: '理解 Dalvik 虚拟机的寄存器模型，v 寄存器与 p 寄存器的关系，以及它们如何映射到方法的参数和局部变量。',
+    icon: '🧮',
+    path: '/register',
+    color: '#1890ff',
+  },
+  {
+    id: 'playground',
+    title: 'Smali 实验室',
+    description: '真的把 Smali 代码跑起来！改源码、改参数、单步执行，实时看到每条指令对寄存器做了什么——这是学 Smali 最快的方式。',
+    icon: '🧪',
+    path: '/playground',
+    color: '#fa541c',
+  },
+  {
+    id: 'instruction',
+    title: '指令执行动画',
+    description: '逐条观看精选示例的执行过程，配合寄存器面板、跳转高亮和执行轨迹，理解每条指令的语义。',
+    icon: '🎬',
+    path: '/instruction',
+    color: '#52c41a',
+  },
+  {
+    id: 'controlflow',
+    title: '控制流图',
+    description: '把 Smali 代码的控制流画成图：条件分支、循环回边、嵌套判断在字节码层面上到底长什么样。',
+    icon: '🔀',
+    path: '/controlflow',
+    color: '#722ed1',
+  },
+  {
+    id: 'compare',
+    title: 'Java ↔ Smali 对照',
+    description: '并排对比 Java 源码与 Smali 字节码，点击任意一段就能双向高亮，快速建立"Java 代码怎么变成 Smali"的直觉。',
+    icon: '🔄',
+    path: '/compare',
+    color: '#eb2f96',
+  },
+  {
+    id: 'cheatsheet',
+    title: '指令速查表',
+    description: '按类别整理的常用 Smali 指令速查：指令格式、寄存器位数、后缀含义，随时翻一眼就懂。',
+    icon: '📋',
+    path: '/cheatsheet',
+    color: '#13c2c2',
+  },
+  {
+    id: 'syntax',
+    title: '文件结构与类型描述符',
+    description: '从 .class 到 .end method，从 I 到 [Ljava/lang/String; —— Smali 的"语法书"，一次把格式规范看明白。',
+    icon: '📐',
+    path: '/syntax',
+    color: '#2f54eb',
+  },
+];
