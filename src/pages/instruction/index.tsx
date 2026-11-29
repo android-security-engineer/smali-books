@@ -163,183 +163,194 @@ const InstructionPage: React.FC = () => {
   }
 
   return (
-    <div>
-      <Title level={2}>🎬 指令执行动画</Title>
-      <Paragraph>
-        引擎逐条执行指令，每一步都把寄存器状态快照下来。你可以单步、拖动进度、或让它自动播放。
-        <Text type="secondary">（想改代码自己试？去「🧪 Smali 实验室」）</Text>
-      </Paragraph>
+      <LessonShell
+        lessonId="animation"
+        headerMode="breadcrumb"
+        goals={[
+          '用动画强化「一条指令执行后寄存器怎么变」的直觉',
+          '关注跳转：什么时候跳、跳到哪、条件是什么',
+        ]}
+      >
+      <div>
+        <Title level={2}>🎬 指令执行动画</Title>
+        <Paragraph>
+          引擎逐条执行指令，每一步都把寄存器状态快照下来。你可以单步、拖动进度、或让它自动播放。
+          <Text type="secondary">（想改代码自己试？去「🧪 Smali 实验室」）</Text>
+        </Paragraph>
 
-      <Card size="small" style={{ marginBottom: 16 }}>
-        <Space wrap>
-          <Text strong>示例：</Text>
-          <Select
-            value={selectedKey}
-            onChange={(v) => { setSelectedKey(v); reset(); }}
-            style={{ width: 210 }}
-            options={examples.map((e) => ({ value: e.key, label: e.name }))}
-          />
-          <Tag color="blue">{example.tag}</Tag>
-          <Divider type="vertical" />
-          <Button
-            icon={<StepBackwardOutlined />}
-            onClick={stepBackward}
-            disabled={currentStep === 0}
-          />
-          {isPlaying ? (
-            <Button icon={<PauseCircleOutlined />} onClick={pause} type="primary" danger>
-              暂停
-            </Button>
-          ) : (
-            <Button icon={<PlayCircleOutlined />} onClick={play} type="primary">
-              播放
-            </Button>
-          )}
-          <Button
-            icon={<StepForwardOutlined />}
-            onClick={stepForward}
-            disabled={currentStep >= total - 1}
-          />
-          <Button icon={<ReloadOutlined />} onClick={reset} />
-          <Tag color="green">步骤 {currentStep + 1} / {total}</Tag>
-        </Space>
-        <div style={{ marginTop: 12 }}>
-          <Slider
-            min={0}
-            max={Math.max(0, total - 1)}
-            value={currentStep}
-            onChange={(v) => goToStep(v)}
-            tooltip={{ formatter: (v) => `第 ${(v ?? 0) + 1} 步` }}
-          />
-        </div>
-      </Card>
-
-      <Alert
-        type="info"
-        showIcon
-        message={`这个例子要你看懂：${example.focus}`}
-        style={{ marginBottom: 16 }}
-      />
-
-      <Row gutter={16}>
-        <Col xs={24} lg={13}>
-          <Card title="Smali 代码" styles={{ body: { padding: 0 } }}>
-            <CodePane
-              source={example.source}
-              activeLine={current?.line}
-              maxHeight={420}
+        <Card size="small" style={{ marginBottom: 16 }}>
+          <Space wrap>
+            <Text strong>示例：</Text>
+            <Select
+              value={selectedKey}
+              onChange={(v) => { setSelectedKey(v); reset(); }}
+              style={{ width: 210 }}
+              options={examples.map((e) => ({ value: e.key, label: e.name }))}
             />
-          </Card>
-        </Col>
-        <Col xs={24} lg={11}>
-          <Card title="寄存器状态" styles={{ body: { padding: 12 } }}>
-            {current && (
-              <RegisterBoard
-                values={current.after}
-                totalRegisters={totalRegistersOf(example.source)}
-                locals={parseMethodLocals(example.source)}
-                params={paramsOf(example.source)}
-                changedRegisters={changedV}
-                previousValues={prevValues}
-                compact
-              />
+            <Tag color="blue">{example.tag}</Tag>
+            <Divider type="vertical" />
+            <Button
+              icon={<StepBackwardOutlined />}
+              onClick={stepBackward}
+              disabled={currentStep === 0}
+            />
+            {isPlaying ? (
+              <Button icon={<PauseCircleOutlined />} onClick={pause} type="primary" danger>
+                暂停
+              </Button>
+            ) : (
+              <Button icon={<PlayCircleOutlined />} onClick={play} type="primary">
+                播放
+              </Button>
             )}
-          </Card>
-        </Col>
-      </Row>
+            <Button
+              icon={<StepForwardOutlined />}
+              onClick={stepForward}
+              disabled={currentStep >= total - 1}
+            />
+            <Button icon={<ReloadOutlined />} onClick={reset} />
+            <Tag color="green">步骤 {currentStep + 1} / {total}</Tag>
+          </Space>
+          <div style={{ marginTop: 12 }}>
+            <Slider
+              min={0}
+              max={Math.max(0, total - 1)}
+              value={currentStep}
+              onChange={(v) => goToStep(v)}
+              tooltip={{ formatter: (v) => `第 ${(v ?? 0) + 1} 步` }}
+            />
+          </div>
+        </Card>
 
-      <Row gutter={16} style={{ marginTop: 16 }}>
-        <Col xs={24} lg={13}>
-          <Card title="执行轨迹（点任意一步跳过去）">
-            <div style={{ maxHeight: 260, overflow: 'auto' }}>
-              {steps.map((s, i) => {
-                const active = i === currentStep;
-                return (
+        <Alert
+          type="info"
+          showIcon
+          message={`这个例子要你看懂：${example.focus}`}
+          style={{ marginBottom: 16 }}
+        />
+
+        <Row gutter={16}>
+          <Col xs={24} lg={13}>
+            <Card title="Smali 代码" styles={{ body: { padding: 0 } }}>
+              <CodePane
+                source={example.source}
+                activeLine={current?.line}
+                maxHeight={420}
+              />
+            </Card>
+          </Col>
+          <Col xs={24} lg={11}>
+            <Card title="寄存器状态" styles={{ body: { padding: 12 } }}>
+              {current && (
+                <RegisterBoard
+                  values={current.after}
+                  totalRegisters={totalRegistersOf(example.source)}
+                  locals={parseMethodLocals(example.source)}
+                  params={paramsOf(example.source)}
+                  changedRegisters={changedV}
+                  previousValues={prevValues}
+                  compact
+                />
+              )}
+            </Card>
+          </Col>
+        </Row>
+
+        <Row gutter={16} style={{ marginTop: 16 }}>
+          <Col xs={24} lg={13}>
+            <Card title="执行轨迹（点任意一步跳过去）">
+              <div style={{ maxHeight: 260, overflow: 'auto' }}>
+                {steps.map((s, i) => {
+                  const active = i === currentStep;
+                  return (
+                    <div
+                      key={i}
+                      onClick={() => goToStep(i)}
+                      style={{
+                        display: 'flex',
+                        gap: 10,
+                        padding: '5px 8px',
+                        borderRadius: 6,
+                        cursor: 'pointer',
+                        background: active ? '#e6f7ff' : 'transparent',
+                        borderLeft: active ? '3px solid #1890ff' : '3px solid transparent',
+                      }}
+                    >
+                      <Text type="secondary" style={{ width: 46, flexShrink: 0, fontSize: 12 }}>
+                        第 {i + 1} 步
+                      </Text>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontFamily: 'monospace', fontSize: 12, color: '#722ed1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {s.instruction}
+                        </div>
+                        <div style={{ fontSize: 12, color: '#666' }}>{s.explanation}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          </Col>
+          <Col xs={24} lg={11}>
+            <Card title="当前这一步">
+              {current && (
+                <>
                   <div
-                    key={i}
-                    onClick={() => goToStep(i)}
                     style={{
-                      display: 'flex',
-                      gap: 10,
-                      padding: '5px 8px',
+                      fontFamily: 'monospace',
+                      fontSize: 13,
+                      background: '#f9f0ff',
+                      color: '#722ed1',
+                      padding: '6px 10px',
                       borderRadius: 6,
-                      cursor: 'pointer',
-                      background: active ? '#e6f7ff' : 'transparent',
-                      borderLeft: active ? '3px solid #1890ff' : '3px solid transparent',
                     }}
                   >
-                    <Text type="secondary" style={{ width: 46, flexShrink: 0, fontSize: 12 }}>
-                      第 {i + 1} 步
+                    {current.instruction}
+                  </div>
+                  <Paragraph style={{ marginTop: 10, marginBottom: 6 }}>{current.explanation}</Paragraph>
+                  {current.details && (
+                    <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.7 }}>
+                      {current.details}
                     </Text>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontFamily: 'monospace', fontSize: 12, color: '#722ed1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {s.instruction}
-                      </div>
-                      <div style={{ fontSize: 12, color: '#666' }}>{s.explanation}</div>
+                  )}
+                  {current.jump && (
+                    <Alert
+                      style={{ marginTop: 10 }}
+                      type={current.jump.taken ? 'success' : 'info'}
+                      showIcon
+                      message={current.jump.taken ? '发生跳转' : '不跳转'}
+                      description={current.jump.reason}
+                    />
+                  )}
+                  {current.effects.length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      {current.effects.map((e, i) => (
+                        <Tag key={i} color="orange" style={{ marginBottom: 4 }}>{e}</Tag>
+                      ))}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-        </Col>
-        <Col xs={24} lg={11}>
-          <Card title="当前这一步">
-            {current && (
-              <>
-                <div
-                  style={{
-                    fontFamily: 'monospace',
-                    fontSize: 13,
-                    background: '#f9f0ff',
-                    color: '#722ed1',
-                    padding: '6px 10px',
-                    borderRadius: 6,
-                  }}
-                >
-                  {current.instruction}
-                </div>
-                <Paragraph style={{ marginTop: 10, marginBottom: 6 }}>{current.explanation}</Paragraph>
-                {current.details && (
-                  <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.7 }}>
-                    {current.details}
-                  </Text>
-                )}
-                {current.jump && (
-                  <Alert
-                    style={{ marginTop: 10 }}
-                    type={current.jump.taken ? 'success' : 'info'}
-                    showIcon
-                    message={current.jump.taken ? '发生跳转' : '不跳转'}
-                    description={current.jump.reason}
-                  />
-                )}
-                {current.effects.length > 0 && (
-                  <div style={{ marginTop: 8 }}>
-                    {current.effects.map((e, i) => (
-                      <Tag key={i} color="orange" style={{ marginBottom: 4 }}>{e}</Tag>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </Card>
-          {result.output.length > 0 && (
-            <Card title="程序输出" style={{ marginTop: 16 }}>
-              <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: 10, borderRadius: 6, margin: 0, fontSize: 12 }}>
-                {result.output.join('\n')}
-              </pre>
+                  )}
+                </>
+              )}
             </Card>
-          )}
-        </Col>
-      </Row>
-    </div>
-  );
+            {result.output.length > 0 && (
+              <Card title="程序输出" style={{ marginTop: 16 }}>
+                <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: 10, borderRadius: 6, margin: 0, fontSize: 12 }}>
+                  {result.output.join('\n')}
+                </pre>
+              </Card>
+            )}
+          </Col>
+        </Row>
+      </div>
+  
+      </LessonShell>
+    );
 };
 
 // 从源码里推算寄存器布局（复用引擎解析器）
 import { parseMethod } from '../../engine/parser';
 import type { ParamRegisterInfo } from '../../engine/parser';
+import LessonShell from '../../components/lesson/LessonShell';
 
 function parseMethodLocals(source: string): number {
   return parseMethod(source).locals;

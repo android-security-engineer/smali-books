@@ -6,6 +6,8 @@ import CodePane from '../../components/smali/CodePane';
 import { runSmali } from '../../engine/executor';
 import { Int } from '../../engine/types';
 import type { ControlFlowGraph } from '../../types';
+import LessonShell from '../../components/lesson/LessonShell';
+import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -424,96 +426,115 @@ const ControlFlowPage: React.FC = () => {
   const goStep = (v: number) => setStepIdx(Math.max(0, Math.min(v, result.steps.length - 1)));
 
   return (
-    <div>
-      <Title level={2}>🔀 控制流图</Title>
-      <Paragraph>
-        Smali 里没有大括号、没有缩进约束，只有<Text strong>标签</Text>（:label）和<Text strong>跳转</Text>（if-xx / goto）。
-        把执行路径画成图，就能一眼看出 Java 的 if-else 和循环在字节码里到底是什么形状。
-      </Paragraph>
-
-      <Alert
-        type="warning"
-        showIcon
-        message="关键理解"
-        description="if 指令是「条件成立才跳转」，所以 Java 的 if (a > b) 编译出来反而长成 if-le（a <= b）。看 Smali 的 if 条件时，记得在心里做一次取反。"
-        style={{ marginBottom: 16 }}
-      />
-
-      <Card size="small" style={{ marginBottom: 16 }}>
-        <Space wrap>
-          <Text strong>示例：</Text>
-          <Select
-            value={selected}
-            onChange={(v) => {
-              setSelected(v);
-              setStepIdx(0);
-            }}
-            style={{ width: 220 }}
-            options={cfgExamples.map((e, i) => ({ value: i, label: e.name }))}
-          />
-          <Tag color="blue">{example.watch}</Tag>
-          <Button
-            size="small"
-            icon={<StepBackwardOutlined />}
-            disabled={stepIdx <= 0}
-            onClick={() => goStep(stepIdx - 1)}
-          />
-          <Button
-            size="small"
-            type="primary"
-            icon={<StepForwardOutlined />}
-            disabled={stepIdx >= result.steps.length - 1}
-            onClick={() => goStep(stepIdx + 1)}
-          />
-          <Button size="small" icon={<ReloadOutlined />} onClick={() => goStep(0)} />
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            第 {Math.min(stepIdx + 1, result.steps.length)} / {result.steps.length} 步
-          </Text>
-        </Space>
-        <Slider
-          min={0}
-          max={Math.max(0, result.steps.length - 1)}
-          value={stepIdx}
-          onChange={goStep}
-          style={{ marginTop: 4, marginBottom: 0 }}
+      <LessonShell
+        lessonId="controlflow"
+        headerMode="breadcrumb"
+        goals={[
+          '看懂 if 指令是「条件成立才跳」，以及 Java 的 if 为什么被编译成反条件',
+          '知道循环就是「条件判断 + goto 回边」',
+          '能把一段 Smali 画成控制流图，或从图读回代码',
+        ]}
+        quiz={
+        <SelfQuiz
+          items={[
+            { question: '实现 for (i=0; i<n; i++) 的循环条件，Smali 里通常写成？', options: ['if-ge i, n, :loop', 'if-ge i, n, :end', 'if-lt i, n, :end'], answer: 1, explanation: '编译器用「条件不满足就跳出」的布局：i >= n 时跳到 :end。所以 i < n 变成了 if-ge ... :end。' },
+            { question: 'goto 在循环里的作用？', options: ['结束循环', '把执行流跳回循环开头（形成环）', '跳到方法末尾'], answer: 1, explanation: '循环体末尾的 goto 是回边，跳到循环头，形成一个环。' },
+          ]}
         />
-      </Card>
+        }
+      >
+      <div>
+        <Title level={2}>🔀 控制流图</Title>
+        <Paragraph>
+          Smali 里没有大括号、没有缩进约束，只有<Text strong>标签</Text>（:label）和<Text strong>跳转</Text>（if-xx / goto）。
+          把执行路径画成图，就能一眼看出 Java 的 if-else 和循环在字节码里到底是什么形状。
+        </Paragraph>
 
-      <Row gutter={16}>
-        <Col xs={24} lg={14}>
-          <Card title="控制流图" styles={{ body: { padding: 8 } }}>
-            <svg ref={svgRef} style={{ width: '100%', height: 'auto', display: 'block' }} />
-          </Card>
-          <div style={{ marginTop: 10, textAlign: 'center' }}>
-            <Space size={4} wrap>
-              <Tag color="blue">■ 普通块</Tag>
-              <Tag color="orange">⬡ 条件判断</Tag>
-              <Tag color="red">● 退出</Tag>
-              <Tag color="green">→ 跳转（条件成立）</Tag>
-              <Tag color="red">→ 不跳转</Tag>
-              <Tag color="purple">→ 循环回边</Tag>
-            </Space>
-          </div>
-        </Col>
-        <Col xs={24} lg={10}>
-          <Card title="Smali 代码" styles={{ body: { padding: 0 } }}>
-            <CodePane source={example.source} activeLine={activeLine} maxHeight={300} fontSize={12.5} />
-          </Card>
-          <Card title="说明" style={{ marginTop: 16 }}>
-            <Paragraph>{example.explanation}</Paragraph>
-            {currentStepInfo && (
-              <Alert
-                type="info"
-                showIcon
-                message={`当前：${currentStepInfo.instruction}`}
-                description={currentStepInfo.explanation}
-              />
-            )}
-          </Card>
-        </Col>
-      </Row>
-    </div>
-  );
+        <Alert
+          type="warning"
+          showIcon
+          message="关键理解"
+          description="if 指令是「条件成立才跳转」，所以 Java 的 if (a > b) 编译出来反而长成 if-le（a <= b）。看 Smali 的 if 条件时，记得在心里做一次取反。"
+          style={{ marginBottom: 16 }}
+        />
+
+        <Card size="small" style={{ marginBottom: 16 }}>
+          <Space wrap>
+            <Text strong>示例：</Text>
+            <Select
+              value={selected}
+              onChange={(v) => {
+                setSelected(v);
+                setStepIdx(0);
+              }}
+              style={{ width: 220 }}
+              options={cfgExamples.map((e, i) => ({ value: i, label: e.name }))}
+            />
+            <Tag color="blue">{example.watch}</Tag>
+            <Button
+              size="small"
+              icon={<StepBackwardOutlined />}
+              disabled={stepIdx <= 0}
+              onClick={() => goStep(stepIdx - 1)}
+            />
+            <Button
+              size="small"
+              type="primary"
+              icon={<StepForwardOutlined />}
+              disabled={stepIdx >= result.steps.length - 1}
+              onClick={() => goStep(stepIdx + 1)}
+            />
+            <Button size="small" icon={<ReloadOutlined />} onClick={() => goStep(0)} />
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              第 {Math.min(stepIdx + 1, result.steps.length)} / {result.steps.length} 步
+            </Text>
+          </Space>
+          <Slider
+            min={0}
+            max={Math.max(0, result.steps.length - 1)}
+            value={stepIdx}
+            onChange={goStep}
+            style={{ marginTop: 4, marginBottom: 0 }}
+          />
+        </Card>
+
+        <Row gutter={16}>
+          <Col xs={24} lg={14}>
+            <Card title="控制流图" styles={{ body: { padding: 8 } }}>
+              <svg ref={svgRef} style={{ width: '100%', height: 'auto', display: 'block' }} />
+            </Card>
+            <div style={{ marginTop: 10, textAlign: 'center' }}>
+              <Space size={4} wrap>
+                <Tag color="blue">■ 普通块</Tag>
+                <Tag color="orange">⬡ 条件判断</Tag>
+                <Tag color="red">● 退出</Tag>
+                <Tag color="green">→ 跳转（条件成立）</Tag>
+                <Tag color="red">→ 不跳转</Tag>
+                <Tag color="purple">→ 循环回边</Tag>
+              </Space>
+            </div>
+          </Col>
+          <Col xs={24} lg={10}>
+            <Card title="Smali 代码" styles={{ body: { padding: 0 } }}>
+              <CodePane source={example.source} activeLine={activeLine} maxHeight={300} fontSize={12.5} />
+            </Card>
+            <Card title="说明" style={{ marginTop: 16 }}>
+              <Paragraph>{example.explanation}</Paragraph>
+              {currentStepInfo && (
+                <Alert
+                  type="info"
+                  showIcon
+                  message={`当前：${currentStepInfo.instruction}`}
+                  description={currentStepInfo.explanation}
+                />
+              )}
+            </Card>
+          </Col>
+        </Row>
+      </div>
+  
+      </LessonShell>
+    );
 };
 
 export default ControlFlowPage;

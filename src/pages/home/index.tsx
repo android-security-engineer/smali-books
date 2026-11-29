@@ -1,145 +1,210 @@
-import React from 'react';
-import { Card, Row, Col, Typography, Tag, Space, Steps, Divider } from 'antd';
+import React, { useState } from 'react';
+import { Typography, Card, Row, Col, Tag, Space, Button, Progress, Alert, Steps } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import {
-  ExperimentOutlined,
-  CalculatorOutlined,
-  PlayCircleOutlined,
-  BranchesOutlined,
-  SwapOutlined,
-  TableOutlined,
-  CodeOutlined,
+  RightOutlined,
+  CheckCircleOutlined,
+  BookOutlined,
+  ToolOutlined,
+  FileTextOutlined,
 } from '@ant-design/icons';
-import { teachingModules } from '../../data/modules';
+import { curriculum, flatLessons, totalLessons } from '../../data/curriculum';
 
 const { Title, Paragraph, Text } = Typography;
 
-const iconMap: Record<string, React.ReactNode> = {
-  register: <CalculatorOutlined />,
-  playground: <ExperimentOutlined />,
-  instruction: <PlayCircleOutlined />,
-  controlflow: <BranchesOutlined />,
-  compare: <SwapOutlined />,
-  cheatsheet: <TableOutlined />,
-  syntax: <CodeOutlined />,
-};
+const STORAGE_KEY = 'smali-books-progress';
 
-const path = [
-  { title: '寄存器模型', desc: '先搞懂 v/p 寄存器是什么' },
-  { title: 'Smali 实验室', desc: '亲手跑一遍，建立手感' },
-  { title: '指令执行动画', desc: '看精选示例的执行细节' },
-  { title: '控制流图', desc: '理解 if 与循环的形状' },
-  { title: 'Java ↔ Smali', desc: '建立编译对应直觉' },
-];
+function loadDone(): Set<string> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDone(done: Set<string>) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...done]));
+  } catch {
+    /* 隐私模式下 localStorage 不可用，不影响页面 */
+  }
+}
+
+const kindBadge = {
+  lesson: { icon: <BookOutlined />, label: '课程', color: 'blue' },
+  tool: { icon: <ToolOutlined />, label: '工具', color: 'orange' },
+  reference: { icon: <FileTextOutlined />, label: '手册', color: 'purple' },
+} as const;
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
+  const [done, setDone] = useState<Set<string>>(loadDone);
+
+  const markDone = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = new Set(done);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setDone(next);
+    saveDone(next);
+  };
+
+  const percent = Math.round((done.size / totalLessons) * 100);
+  const nextLesson = flatLessons.find((l) => !done.has(l.id)) ?? flatLessons[0];
 
   return (
     <div>
-      <div style={{ textAlign: 'center', marginBottom: 40 }}>
-        <Title level={1} style={{ marginBottom: 8 }}>📖 Smali Books</Title>
-        <Paragraph style={{ fontSize: 18, color: '#666', marginBottom: 12 }}>
-          用动画和可视化，让 Smali 不再难懂
+      <div style={{ textAlign: 'center', marginBottom: 28 }}>
+        <Title level={1} style={{ marginBottom: 6 }}>📖 Smali Books</Title>
+        <Paragraph style={{ fontSize: 17, color: '#666', marginBottom: 10 }}>
+          从零开始，一步步看懂 Android 逆向里的 Smali
         </Paragraph>
-        <div style={{ marginBottom: 12 }}>
-          <Tag color="blue">Android 逆向</Tag>
-          <Tag color="green">Dalvik 字节码</Tag>
-          <Tag color="purple">可视化教学</Tag>
-          <Tag color="orange">一图抵千言</Tag>
-          <Tag color="red">可交互执行</Tag>
-        </div>
-        <Paragraph type="secondary" style={{ fontSize: 13, maxWidth: 680, margin: '0 auto' }}>
-          不是"又一份文档"，而是一个可以动手玩的沙盒：每个概念都能跑、能改、能看到结果。
-        </Paragraph>
+        <Space wrap>
+          <Tag color="blue">4 章 · {totalLessons} 课</Tag>
+          <Tag color="green">每课都有自测</Tag>
+          <Tag color="orange">可动手执行</Tag>
+          <Tag color="purple">从零基础到能读真实代码</Tag>
+        </Space>
       </div>
 
-      <Row gutter={[20, 20]}>
-        {teachingModules.map((module, idx) => (
-          <Col
-            xs={24}
-            sm={12}
-            lg={idx < 4 ? 6 : 8}
-            md={12}
-            key={module.id}
-          >
-            <Card
-              hoverable
-              onClick={() => navigate(module.path)}
-              style={{
-                borderTop: `3px solid ${module.color}`,
-                height: '100%',
-              }}
-              styles={{ body: { padding: 20, display: 'flex', flexDirection: 'column', height: '100%' } }}
-            >
-              <div style={{ fontSize: 26, color: module.color, marginBottom: 8 }}>
-                {iconMap[module.id] ?? module.icon}
+      <Card style={{ marginBottom: 20, background: '#f6ffed', border: '1px solid #b7eb8f' }}>
+        <Row align="middle" justify="space-between" gutter={[16, 16]}>
+          <Col xs={24} md={14}>
+            <Space align="start">
+              <div style={{ fontSize: 28 }}>🎯</div>
+              <div>
+                <Text strong style={{ fontSize: 15 }}>不知道该从哪开始？</Text>
+                <Paragraph style={{ margin: '4px 0 0', color: '#595959', fontSize: 13 }}>
+                  按顺序从「第 0.1 课 什么是 Smali」一路走下来即可，每课底部都有「下一课」按钮。
+                  学过的课可以点卡片右上角的圆圈打勾，进度记在本机浏览器里。
+                </Paragraph>
               </div>
-              <Title level={4} style={{ margin: '0 0 6px', color: module.color }}>
-                {module.title}
-              </Title>
-              <Paragraph style={{ color: '#666', marginBottom: 0, fontSize: 13, flex: 1 }}>
-                {module.description}
-              </Paragraph>
-            </Card>
+            </Space>
           </Col>
-        ))}
-      </Row>
+          <Col xs={24} md={10} style={{ textAlign: 'right' }}>
+            <Button type="primary" size="large" icon={<RightOutlined />} onClick={() => navigate(nextLesson.path)}>
+              {done.size === 0 ? '开始学习' : `继续：${nextLesson.no} ${nextLesson.title}`}
+            </Button>
+            <div style={{ marginTop: 8, fontSize: 12, color: '#8c8c8c' }}>
+              已完成 {done.size} / {totalLessons} 课（{percent}%）
+            </div>
+            <Progress percent={percent} size="small" showInfo={false} strokeColor="#52c41a" />
+          </Col>
+        </Row>
+      </Card>
 
-      <Divider style={{ marginTop: 44, marginBottom: 24 }} />
+      {curriculum.map((ch) => (
+        <Card
+          key={ch.id}
+          style={{ marginBottom: 20, borderTop: `3px solid ${ch.color}` }}
+          styles={{ body: { padding: 16 } }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 22 }}>{ch.icon}</span>
+            <Text strong style={{ fontSize: 17, color: ch.color }}>{ch.title}</Text>
+            <Text type="secondary" style={{ fontSize: 13 }}>{ch.subtitle}</Text>
+          </div>
 
-      <Title level={3} style={{ textAlign: 'center', marginBottom: 6 }}>
-        🎯 推荐学习路径
-      </Title>
-      <Paragraph type="secondary" style={{ textAlign: 'center', marginBottom: 26 }}>
-        五个步骤，从零到能独立看懂一份 Smali
-      </Paragraph>
+          <Row gutter={[12, 12]} style={{ marginTop: 12 }}>
+            {ch.lessons.map((l) => {
+              const isDone = done.has(l.id);
+              const badge = kindBadge[l.kind];
+              return (
+                <Col xs={24} md={12} xl={8} key={l.id}>
+                  <div
+                    onClick={() => navigate(l.path)}
+                    style={{
+                      border: `1px solid ${isDone ? '#b7eb8f' : '#f0f0f0'}`,
+                      background: isDone ? '#f6ffed' : '#fff',
+                      borderRadius: 8,
+                      padding: '12px 14px',
+                      cursor: 'pointer',
+                      height: '100%',
+                      transition: 'all .2s',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.boxShadow = '0 2px 10px rgba(0,0,0,.08)';
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = 'none';
+                      e.currentTarget.style.transform = 'none';
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Space size={6}>
+                        <Tag color={ch.color} style={{ marginInlineEnd: 0 }}>第 {l.no} 课</Tag>
+                        <Tag color={badge.color} icon={badge.icon} style={{ marginInlineEnd: 0 }}>
+                          {badge.label}
+                        </Tag>
+                      </Space>
+                      <span
+                        onClick={(e) => markDone(l.id, e)}
+                        title={isDone ? '标记为未完成' : '标记为已完成'}
+                        style={{ cursor: 'pointer', color: isDone ? '#52c41a' : '#d9d9d9', fontSize: 16 }}
+                      >
+                        <CheckCircleOutlined />
+                      </span>
+                    </div>
+                    <div style={{ fontWeight: 600, fontSize: 15, margin: '8px 0 4px' }}>{l.title}</div>
+                    <div style={{ fontSize: 12.5, color: '#8c8c8c', minHeight: 34 }}>{l.summary}</div>
+                    <div style={{ marginTop: 6, fontSize: 11, color: '#bfbfbf' }}>
+                      {l.minutes > 0 ? `约 ${l.minutes} 分钟` : '随时查阅'}
+                    </div>
+                  </div>
+                </Col>
+              );
+            })}
+          </Row>
+        </Card>
+      ))}
 
-      <Card>
+      <Alert
+        type="info"
+        showIcon
+        title="为什么按这个顺序学？"
+        description={
+          <div style={{ fontSize: 13 }}>
+            每一课都依赖前一课：算不清寄存器就读不懂指令，不懂指令就看不懂控制流，不懂控制流就无法理解
+            Java 和 Smali 的对应关系。前面几课补上「为什么会这样」，后面几课才能「看得懂真实代码」。
+          </div>
+        }
+      />
+
+      <Card style={{ marginTop: 20 }}>
+        <Title level={5} style={{ marginTop: 0 }}>💡 学 Smali 最容易卡住的三个点</Title>
         <Steps
-          current={-1}
-          responsive
-          items={path.map((p, i) => ({
-            title: p.title,
-            description: p.desc,
-            icon: <span style={{ fontSize: 18 }}>{['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'][i]}</span>,
-          }))}
+          direction="vertical"
+          size="small"
+          items={[
+            {
+              title: '寄存器算不清',
+              description:
+                '记住「总数 = .locals + 参数数；实例方法多一个 this；long/double 占两个」。去第 1.2 课手算两遍就通了。',
+            },
+            {
+              title: '条件总是反的',
+              description:
+                'Smali 的 if 是「成立才跳」，Java 的 if (a > b) 编译后是 if-le。第 2.4 课有专门的演示。',
+            },
+            {
+              title: 'invoke 之后忘了 move-result',
+              description:
+                '返回值不会自动落到寄存器。去实验室写一次不带 move-result 的代码，看寄存器就明白了。',
+            },
+          ]}
         />
-        <div style={{ marginTop: 20, textAlign: 'center' }}>
-          <Space wrap>
-            <Text type="secondary">遇到不认识的指令？翻</Text>
-            <a onClick={() => navigate('/cheatsheet')} style={{ fontWeight: 600 }}>📋 指令速查表</a>
-            <Text type="secondary">或</Text>
-            <a onClick={() => navigate('/syntax')} style={{ fontWeight: 600 }}>📐 语法与文件结构</a>
-          </Space>
-        </div>
       </Card>
 
-      <Card style={{ marginTop: 20, background: '#fafafa' }}>
-        <Title level={5} style={{ marginTop: 0 }}>
-          💡 学 Smali 最容易卡住的三个点
-        </Title>
-        <Space orientation="vertical" size={8} style={{ width: '100%' }}>
-          <div>
-            <Text strong>① 寄存器算不清</Text>
-            <Text type="secondary">
-              —— 记住「总数 = .locals + 参数数，实例方法多一个 this，long/double 占两个」。去寄存器模型页手算两遍就通了。
-            </Text>
-          </div>
-          <div>
-            <Text strong>② 条件总是反的</Text>
-            <Text type="secondary">
-              —— Smali 的 if 是「成立才跳」，Java 的 if (a &gt; b) 编译后是 if-le。控制流图页有专门的演示。
-            </Text>
-          </div>
-          <div>
-            <Text strong>③ invoke 之后忘了 move-result</Text>
-            <Text type="secondary">
-              —— 返回值不会自动落到寄存器。实验室里写一次 invoke 不带 move-result，看寄存器就明白了。
-            </Text>
-          </div>
+      <div style={{ marginTop: 20, textAlign: 'center' }}>
+        <Space wrap>
+          <Text type="secondary">只想查词？</Text>
+          <Button size="small" onClick={() => navigate('/glossary')}>术语表</Button>
+          <Text type="secondary">只想查指令？</Text>
+          <Button size="small" onClick={() => navigate('/cheatsheet')}>指令速查表</Button>
         </Space>
-      </Card>
+      </div>
     </div>
   );
 };

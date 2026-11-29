@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Typography, Card, Row, Col, Input, Tag, Space, Alert, Empty } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
+import LessonShell from '../../components/lesson/LessonShell';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -243,135 +244,145 @@ const CheatsheetPage: React.FC = () => {
   }, [q, activeCat]);
 
   return (
-    <div>
-      <Title level={2}>📋 指令速查表</Title>
-      <Paragraph>
-        按功能分类的常用 Smali 指令。每条都标了<Text strong>格式</Text>（寄存器位数编码）和<Text strong>记忆点</Text>，
-        你可以直接搜索 opcode 或功能描述。
-      </Paragraph>
+      <LessonShell
+        lessonId="cheatsheet"
+        headerMode="breadcrumb"
+        goals={[
+          '读真实代码遇到不认识的指令时，能快速查到',
+          '理解指令后缀（/4、/16、lit8、-object）到底在说什么',
+        ]}
+      >
+      <div>
+        <Title level={2}>📋 指令速查表</Title>
+        <Paragraph>
+          按功能分类的常用 Smali 指令。每条都标了<Text strong>格式</Text>（寄存器位数编码）和<Text strong>记忆点</Text>，
+          你可以直接搜索 opcode 或功能描述。
+        </Paragraph>
 
-      <Card size="small" style={{ marginBottom: 16 }}>
-        <Input
-          allowClear
-          prefix={<SearchOutlined />}
-          placeholder="搜索指令，例如：invoke / 字段 / const / 数组"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          style={{ marginBottom: 12 }}
-        />
-        <Space wrap size={[8, 8]}>
-          <Tag
-            color={activeCat === null ? 'blue' : undefined}
-            style={{ cursor: 'pointer' }}
-            onClick={() => setActiveCat(null)}
-          >
-            全部
-          </Tag>
-          {categories.map((c) => (
+        <Card size="small" style={{ marginBottom: 16 }}>
+          <Input
+            allowClear
+            prefix={<SearchOutlined />}
+            placeholder="搜索指令，例如：invoke / 字段 / const / 数组"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            style={{ marginBottom: 12 }}
+          />
+          <Space wrap size={[8, 8]}>
             <Tag
-              key={c.key}
-              color={activeCat === c.key ? c.color : undefined}
+              color={activeCat === null ? 'blue' : undefined}
               style={{ cursor: 'pointer' }}
-              onClick={() => setActiveCat(activeCat === c.key ? null : c.key)}
+              onClick={() => setActiveCat(null)}
             >
-              {c.icon} {c.title}
+              全部
             </Tag>
-          ))}
-        </Space>
-      </Card>
+            {categories.map((c) => (
+              <Tag
+                key={c.key}
+                color={activeCat === c.key ? c.color : undefined}
+                style={{ cursor: 'pointer' }}
+                onClick={() => setActiveCat(activeCat === c.key ? null : c.key)}
+              >
+                {c.icon} {c.title}
+              </Tag>
+            ))}
+          </Space>
+        </Card>
 
-      {filtered.length === 0 && <Empty description="没有匹配的指令" />}
+        {filtered.length === 0 && <Empty description="没有匹配的指令" />}
 
-      {filtered.map((cat) => (
-        <Card
-          key={cat.key}
-          title={
-            <Space>
-              <span style={{ fontSize: 20 }}>{cat.icon}</span>
-              <Text strong style={{ color: cat.color }}>{cat.title}</Text>
-              <Tag color={cat.color}>{cat.insns.length} 条</Tag>
-            </Space>
-          }
-          style={{ marginBottom: 20, borderTop: `3px solid ${cat.color}` }}
-        >
-          <Alert type="info" message={cat.intro} style={{ marginBottom: 12 }} banner />
+        {filtered.map((cat) => (
+          <Card
+            key={cat.key}
+            title={
+              <Space>
+                <span style={{ fontSize: 20 }}>{cat.icon}</span>
+                <Text strong style={{ color: cat.color }}>{cat.title}</Text>
+                <Tag color={cat.color}>{cat.insns.length} 条</Tag>
+              </Space>
+            }
+            style={{ marginBottom: 20, borderTop: `3px solid ${cat.color}` }}
+          >
+            <Alert type="info" message={cat.intro} style={{ marginBottom: 12 }} banner />
+            <Row gutter={[12, 12]}>
+              {cat.insns.map((insn) => (
+                <Col xs={24} md={12} xl={8} key={insn.op}>
+                  <div
+                    style={{
+                      border: '1px solid #f0f0f0',
+                      borderRadius: 8,
+                      padding: '10px 12px',
+                      height: '100%',
+                      background: '#fff',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: 'Menlo, Consolas, monospace',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: cat.color,
+                        wordBreak: 'break-all',
+                      }}
+                    >
+                      {insn.op}
+                    </div>
+                    {insn.format && (
+                      <Tag style={{ marginTop: 6, fontFamily: 'monospace' }} color="default">
+                        {insn.format}
+                      </Tag>
+                    )}
+                    <div style={{ marginTop: 6, fontSize: 13, color: '#333' }}>{insn.desc}</div>
+                    {insn.note && (
+                      <div style={{ marginTop: 4, fontSize: 12, color: '#999' }}>💡 {insn.note}</div>
+                    )}
+                  </div>
+                </Col>
+              ))}
+            </Row>
+          </Card>
+        ))}
+
+        <Card title="📏 指令格式（opcode 后缀的意义）" style={{ marginBottom: 20 }}>
+          <Paragraph>
+            每类指令都有不同"变体"，变体的后缀（<Text code>/4</Text>、<Text code>/16</Text>、<Text code>/jumbo</Text> 等）
+            对应不同的<Text strong>寄存器位宽</Text>和<Text strong>指令编码长度</Text>。数字越大能表示的寄存器/常量越多，但指令占的空间也越大。
+          </Paragraph>
           <Row gutter={[12, 12]}>
-            {cat.insns.map((insn) => (
-              <Col xs={24} md={12} xl={8} key={insn.op}>
-                <div
-                  style={{
-                    border: '1px solid #f0f0f0',
-                    borderRadius: 8,
-                    padding: '10px 12px',
-                    height: '100%',
-                    background: '#fff',
-                  }}
-                >
+            {formats.map((f) => (
+              <Col xs={24} sm={12} lg={8} key={f.name}>
+                <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 10 }}>
+                  <Tag color="purple" style={{ fontFamily: 'monospace', fontWeight: 700 }}>{f.name}</Tag>
+                  <div style={{ fontSize: 12, color: '#333', marginTop: 4 }}>{f.explain}</div>
                   <div
                     style={{
                       fontFamily: 'Menlo, Consolas, monospace',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: cat.color,
+                      fontSize: 11,
+                      color: '#888',
+                      marginTop: 4,
                       wordBreak: 'break-all',
                     }}
                   >
-                    {insn.op}
+                    例：{f.example}
                   </div>
-                  {insn.format && (
-                    <Tag style={{ marginTop: 6, fontFamily: 'monospace' }} color="default">
-                      {insn.format}
-                    </Tag>
-                  )}
-                  <div style={{ marginTop: 6, fontSize: 13, color: '#333' }}>{insn.desc}</div>
-                  {insn.note && (
-                    <div style={{ marginTop: 4, fontSize: 12, color: '#999' }}>💡 {insn.note}</div>
-                  )}
                 </div>
               </Col>
             ))}
           </Row>
         </Card>
-      ))}
 
-      <Card title="📏 指令格式（opcode 后缀的意义）" style={{ marginBottom: 20 }}>
-        <Paragraph>
-          每类指令都有不同"变体"，变体的后缀（<Text code>/4</Text>、<Text code>/16</Text>、<Text code>/jumbo</Text> 等）
-          对应不同的<Text strong>寄存器位宽</Text>和<Text strong>指令编码长度</Text>。数字越大能表示的寄存器/常量越多，但指令占的空间也越大。
-        </Paragraph>
-        <Row gutter={[12, 12]}>
-          {formats.map((f) => (
-            <Col xs={24} sm={12} lg={8} key={f.name}>
-              <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 10 }}>
-                <Tag color="purple" style={{ fontFamily: 'monospace', fontWeight: 700 }}>{f.name}</Tag>
-                <div style={{ fontSize: 12, color: '#333', marginTop: 4 }}>{f.explain}</div>
-                <div
-                  style={{
-                    fontFamily: 'Menlo, Consolas, monospace',
-                    fontSize: 11,
-                    color: '#888',
-                    marginTop: 4,
-                    wordBreak: 'break-all',
-                  }}
-                >
-                  例：{f.example}
-                </div>
-              </div>
-            </Col>
-          ))}
-        </Row>
-      </Card>
-
-      <Card title="🧠 记不住怎么办">
-        <Paragraph style={{ marginBottom: 0 }}>
-          不用背。看到不认识的 opcode 时，按三步拆：<Text strong>① 去掉前缀</Text>（i/s = 实例/静态，move/const/add = 动作），
-          <Text strong>② 看后缀</Text>（/4 /16 /wide /object = 位宽或类型），
-          <Text strong>③ 数寄存器</Text>（后面的操作数就是从哪来、到哪去）。
-          然后去 <Text strong>Smali 实验室</Text> 把这条指令亲手跑一遍，比看十遍都管用。
-        </Paragraph>
-      </Card>
-    </div>
-  );
+        <Card title="🧠 记不住怎么办">
+          <Paragraph style={{ marginBottom: 0 }}>
+            不用背。看到不认识的 opcode 时，按三步拆：<Text strong>① 去掉前缀</Text>（i/s = 实例/静态，move/const/add = 动作），
+            <Text strong>② 看后缀</Text>（/4 /16 /wide /object = 位宽或类型），
+            <Text strong>③ 数寄存器</Text>（后面的操作数就是从哪来、到哪去）。
+            然后去 <Text strong>Smali 实验室</Text> 把这条指令亲手跑一遍，比看十遍都管用。
+          </Paragraph>
+        </Card>
+      </div>
+  
+      </LessonShell>
+    );
 };
 
 export default CheatsheetPage;

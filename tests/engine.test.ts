@@ -1,6 +1,6 @@
 // 引擎自测：用 tsx 直接运行  npx tsx src/engine/engine.test.ts
-import { runSmali } from './executor';
-import { parseMethod } from './parser';
+import { runSmali } from '../src/engine/executor';
+import { parseMethod } from '../src/engine/parser';
 
 let failures = 0;
 

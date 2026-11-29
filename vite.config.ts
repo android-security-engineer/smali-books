@@ -28,13 +28,19 @@ function spaFallback(routes: string[]): Plugin {
 }
 
 const SPA_ROUTES = [
+  'intro',
+  'glossary',
+  'mistakes',
+  'syntax',
   'register',
-  'playground',
-  'instruction',
+  'reading',
+  'invoke',
+  'field',
   'controlflow',
   'compare',
+  'playground',
+  'instruction',
   'cheatsheet',
-  'syntax',
 ]
 
 // https://vite.dev/config/

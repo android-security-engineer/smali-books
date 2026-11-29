@@ -2,9 +2,9 @@
 //   1. 所有 invoke 必须带分派后缀（invoke-virtual / invoke-direct / ...）
 //   2. 每个示例方法都能被引擎跑通，不产生「暂不支持指令」类警告
 //   3. 寄存器编号不越界
-import { runSmali } from './executor';
-import { parseMethod, parseLines, parseMethods } from './parser';
-import { compareEntries } from '../data/java-examples/index';
+import { runSmali } from '../src/engine/executor';
+import { parseMethod, parseLines, parseMethods } from '../src/engine/parser';
+import { compareEntries } from '../src/data/java-examples/index';
 
 declare const process: { exitCode: number };
 let failures = 0;

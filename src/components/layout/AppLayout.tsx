@@ -1,39 +1,40 @@
-import React from 'react';
-import { Layout, Menu, Typography, theme, Grid, Button, Drawer, Space } from 'antd';
+import React, { useState } from 'react';
+import { Layout, Menu, Typography, theme, Grid, Button, Drawer, Space, Tag } from 'antd';
 import {
-  CalculatorOutlined,
-  PlayCircleOutlined,
-  BranchesOutlined,
-  SwapOutlined,
   HomeOutlined,
-  ExperimentOutlined,
-  TableOutlined,
-  CodeOutlined,
   MenuOutlined,
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { curriculum } from '../../data/curriculum';
 
 const { Header, Sider, Content } = Layout;
 const { Title } = Typography;
 
+/** 侧边栏按章节分组：直接体现课程体系，而不是一堆平铺的功能入口 */
 const menuItems = [
-  { key: '/', icon: <HomeOutlined />, label: '首页' },
-  { key: '/register', icon: <CalculatorOutlined />, label: '寄存器模型' },
-  { key: '/playground', icon: <ExperimentOutlined />, label: 'Smali 实验室' },
-  { key: '/instruction', icon: <PlayCircleOutlined />, label: '指令执行动画' },
-  { key: '/controlflow', icon: <BranchesOutlined />, label: '控制流图' },
-  { key: '/compare', icon: <SwapOutlined />, label: 'Java ↔ Smali' },
-  { key: '/cheatsheet', icon: <TableOutlined />, label: '指令速查表' },
-  { key: '/syntax', icon: <CodeOutlined />, label: '语法与文件结构' },
+  { key: '/', icon: <HomeOutlined />, label: '课程目录' },
+  ...curriculum.map((ch) => ({
+    key: ch.id,
+    type: 'group' as const,
+    label: (
+      <span style={{ fontSize: 12, color: '#8c8c8c' }}>
+        {ch.icon} {ch.title}
+      </span>
+    ),
+    children: ch.lessons.map((l) => ({
+      key: l.path,
+      icon: <span style={{ fontSize: 12, color: ch.color, fontWeight: 600 }}>{l.no}</span>,
+      label: l.title,
+    })),
+  })),
 ];
 
 const Brand: React.FC<{ color: string; secondary: string }> = ({ color, secondary }) => (
-  <div style={{ padding: '18px 16px', textAlign: 'center' }}>
+  <div style={{ padding: '16px 16px', textAlign: 'center' }}>
     <Title level={4} style={{ margin: 0, color }}>
       📖 Smali Books
     </Title>
-    <div style={{ fontSize: 12, color: secondary, marginTop: 2 }}>一图抵千言</div>
+    <div style={{ fontSize: 11, color: secondary, marginTop: 2 }}>从零开始读懂 Smali</div>
   </div>
 );
 
@@ -44,20 +45,28 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const screens = Grid.useBreakpoint();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // md 以下（手机/窄平板）隐藏固定侧边栏，改用抽屉
   const isCompact = screens.md === false;
-  const currentLabel = menuItems.find((item) => item.key === location.pathname)?.label ?? 'Smali 教学平台';
+
+  // 当前课时名（用于窄屏顶栏）
+  const currentLesson = curriculum
+    .flatMap((c) => c.lessons)
+    .find((l) => l.path === location.pathname);
+  const currentLabel = location.pathname === '/' ? '课程目录' : currentLesson?.title ?? 'Smali Books';
 
   const menu = (
     <Menu
       mode="inline"
       selectedKeys={[location.pathname]}
+      defaultOpenKeys={curriculum.map((c) => c.id)}
       items={menuItems}
       onClick={({ key }) => {
-        navigate(key);
-        setDrawerOpen(false);
+        if (key.startsWith('/')) {
+          navigate(key);
+          setDrawerOpen(false);
+        }
       }}
-      style={{ borderRight: 'none', marginTop: 6 }}
+      style={{ borderRight: 'none', paddingBottom: 24 }}
+      inlineIndent={16}
     />
   );
 
@@ -65,10 +74,14 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     <Layout style={{ minHeight: '100vh' }}>
       {!isCompact && (
         <Sider
-          width={220}
+          width={248}
           style={{
             background: token.colorBgContainer,
             borderRight: `1px solid ${token.colorBorderSecondary}`,
+            overflowY: 'auto',
+            height: '100vh',
+            position: 'sticky',
+            top: 0,
           }}
         >
           <Brand color="#1890ff" secondary={token.colorTextSecondary} />
@@ -85,19 +98,22 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
           }}
         >
           {isCompact && (
-            <Button
-              type="text"
-              icon={<MenuOutlined />}
-              onClick={() => setDrawerOpen(true)}
-              aria-label="打开菜单"
-            />
+            <Button type="text" icon={<MenuOutlined />} onClick={() => setDrawerOpen(true)} aria-label="打开菜单" />
           )}
-          <Title level={4} style={{ margin: 0 }} ellipsis>
+          <Title level={5} style={{ margin: 0 }} ellipsis>
             {currentLabel}
           </Title>
+          {currentLesson && (
+            <Tag color="blue" style={{ marginLeft: 'auto' }}>
+              第 {currentLesson.no} 课
+            </Tag>
+          )}
         </Header>
 
         <Content
@@ -107,7 +123,6 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             background: token.colorBgContainer,
             borderRadius: token.borderRadiusLG,
             minHeight: 280,
-            overflow: 'hidden',
           }}
         >
           {children}
@@ -118,7 +133,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         placement="left"
-        width={240}
+        width={280}
         title={<Space>📖 Smali Books</Space>}
         styles={{ body: { padding: 0 } }}
       >
