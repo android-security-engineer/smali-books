@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Typography, Card, Row, Col, Select, Space, Alert, InputNumber, Switch, Segmented, Divider, Tag, Button } from 'antd';
-import { CalculatorOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import RegisterBoard from '../../components/smali/RegisterBoard';
+import { Typography, Card, Row, Col, Select, Space, Alert, Switch, Tag, Divider } from 'antd';
+import { CalculatorOutlined } from '@ant-design/icons';
 import CodePane from '../../components/smali/CodePane';
 import { parseMethod } from '../../engine/parser';
 import LessonShell from '../../components/lesson/LessonShell';
 import { RegisterGridFigure } from '../../components/lesson/figures';
+import RegisterAllocAnim from '../../components/lesson/RegisterAllocAnim';
 import { SelfQuiz } from '../../components/lesson/explain';
 import { QuizRegisterLayout, QuizLongTwo } from '../../components/lesson/miniFigures';
 
@@ -108,46 +108,6 @@ const RegisterPage: React.FC = () => {
 
   const method = useMemo(() => parseMethod(example.source), [example]);
 
-  // 「手算」模式：用参数签名里有没有 this / 参数个数来推
-  const [demoLocals, setDemoLocals] = useState(2);
-  const [demoIsStatic, setDemoIsStatic] = useState(false);
-  const [demoArgs, setDemoArgs] = useState<Array<'int' | 'long'>>(['int', 'int']);
-
-  const demoParamRegs = useMemo(() => {
-    const thisCount = demoIsStatic ? 0 : 1;
-    return thisCount + demoArgs.reduce((s, t) => s + (t === 'long' ? 2 : 1), 0);
-  }, [demoIsStatic, demoArgs]);
-
-  const demoParams = useMemo(() => {
-    const out = [];
-    let pIdx = 0;
-    if (!demoIsStatic) {
-      out.push({ vIndex: demoLocals + pIdx, pIndex: pIdx, type: 'Lcom/example/Cls;', isThis: true, label: 'this', wide: false });
-      pIdx++;
-    }
-    demoArgs.forEach((t, i) => {
-      out.push({
-        vIndex: demoLocals + pIdx,
-        pIndex: pIdx,
-        type: t === 'long' ? 'J' : 'I',
-        isThis: false,
-        label: `arg${i}`,
-        wide: t === 'long',
-      });
-      pIdx += t === 'long' ? 2 : 1;
-    });
-    return out;
-  }, [demoLocals, demoIsStatic, demoArgs]);
-
-  const demoValues = useMemo(() => {
-    const v: Record<string, string> = {};
-    for (let i = 0; i < demoLocals + demoParamRegs; i++) v['v' + i] = '';
-    demoParams.forEach((p) => {
-      v['v' + p.vIndex] = p.isThis ? '@this' : p.wide ? '（低 32 位）' : '5';
-      if (p.wide) v['v' + (p.vIndex + 1)] = '（高 32 位）';
-    });
-    return v;
-  }, [demoLocals, demoParamRegs, demoParams]);
 
   return (
       <LessonShell
@@ -326,90 +286,13 @@ const RegisterPage: React.FC = () => {
           </Row>
         </Card>
 
-        {/* 第二部分：计算器 */}
-        <Card
-          title={<Space><ThunderboltOutlined />寄存器计算器：自己配一个方法</Space>}
-          extra={<Tag color="orange">动手试</Tag>}
-        >
-          <Paragraph type="secondary">
-            调下面的参数，立刻看到寄存器编号怎么排布。试试把参数换成 long，或者打开 / 关闭「静态」，
-            亲眼看到 p 编号怎么变——这比背规则有效得多。
-          </Paragraph>
-
-          <Space wrap style={{ marginBottom: 12 }}>
-            <Text strong>.locals</Text>
-            <InputNumber min={0} max={8} value={demoLocals} onChange={(v) => setDemoLocals(v ?? 0)} />
-            <Text strong>静态方法</Text>
-            <Segmented
-              value={demoIsStatic ? 'static' : 'instance'}
-              onChange={(v) => setDemoIsStatic(v === 'static')}
-              options={[
-                { label: '静态', value: 'static' },
-                { label: '实例', value: 'instance' },
-              ]}
-            />
-            <Text strong>参数（按顺序）：</Text>
-            {demoArgs.length === 0 && <Text type="secondary">（暂无参数）</Text>}
-            {demoArgs.map((t, i) => (
-              <Tag
-                key={i}
-                color={t === 'long' ? 'volcano' : 'blue'}
-                closable
-                onClose={() => setDemoArgs(demoArgs.filter((_, j) => j !== i))}
-                style={{ fontFamily: 'monospace' }}
-              >
-                {i + 1}. {t === 'long' ? 'J (long)' : 'I (int)'}
-              </Tag>
-            ))}
-            <Button size="small" type="dashed" onClick={() => setDemoArgs([...demoArgs, 'int'])}>
-              + int
-            </Button>
-            <Button size="small" type="dashed" onClick={() => setDemoArgs([...demoArgs, 'long'])}>
-              + long
-            </Button>
-          </Space>
-
-          <div style={{ marginBottom: 12, fontSize: 13, color: '#666' }}>
-            公式：总寄存器 = <Text code>{demoLocals}</Text>（.locals）+ <Text code>{demoParamRegs}</Text>（参数）
-            = <Text strong style={{ color: '#1890ff' }}>{demoLocals + demoParamRegs}</Text>
-            {projectNote(demoIsStatic, demoArgs) && <Text type="secondary">　{projectNote(demoIsStatic, demoArgs)}</Text>}
-          </div>
-
-          <RegisterBoard
-            values={demoValues}
-            totalRegisters={demoLocals + demoParamRegs}
-            locals={demoLocals}
-            params={demoParams}
-            showAliases={showAliases}
-          />
-
-          <Card size="small" style={{ marginTop: 16, background: '#fafafa' }}>
-            <Text strong>等价的方法签名写法：</Text>
-            <div style={{ fontFamily: 'monospace', fontSize: 13, marginTop: 6 }}>
-              .method public {demoIsStatic ? 'static ' : ''}demo(
-              {demoArgs.map((t) => (t === 'long' ? 'J' : 'I')).join('')}
-              ){demoArgs.some((t) => t === 'long') ? 'J' : 'I'}
-              <br />
-              &nbsp;&nbsp;.locals {demoLocals}
-            </div>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              描述符：I = int，J = long。J 在签名里占两个寄存器，这就是编号跳号的原因。
-            </Text>
-          </Card>
-        </Card>
+        {/* 第二部分：计算器 → 动画版（逐格生成，比静态表更直观） */}
+        <RegisterAllocAnim />
       </div>
   
       </LessonShell>
     );
 };
 
-/** 生成一句针对当前配置的提示 */
-function projectNote(isStatic: boolean, args: Array<'int' | 'long'>): string {
-  const parts: string[] = [];
-  if (!isStatic) parts.push('实例方法额外占 1 个 this');
-  const longCount = args.filter((a) => a === 'long').length;
-  if (longCount > 0) parts.push(`${longCount} 个 long 各自占 2 个寄存器`);
-  return parts.length ? '（' + parts.join('，') + '）' : '';
-}
 
 export default RegisterPage;

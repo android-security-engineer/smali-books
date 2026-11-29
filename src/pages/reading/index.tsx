@@ -4,7 +4,7 @@ import { ExperimentOutlined, RightOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import LessonShell from '../../components/lesson/LessonShell';
 import { PlainTalk, SelfQuiz } from '../../components/lesson/explain';
-import { DecodeFigure } from '../../components/lesson/figures';
+import DecodeAnimCard from '../../components/lesson/DecodeAnim';
 import CodePane from '../../components/smali/CodePane';
 
 const { Paragraph, Text, Title } = Typography;
@@ -128,15 +128,8 @@ const ReadingPage: React.FC = () => {
       </PlainTalk>
 
       <Title level={3}>三步读法：一条指令怎么拆</Title>
-      <DecodeFigure
-        instruction="add-int/lit8 v0, v0, 0x1"
-        pieces={[
-          { text: 'add', kind: 'action' },
-          { text: '-int/lit8', kind: 'type' },
-          { text: ' v0, v0, 0x1', kind: 'operand' },
-        ]}
-        translation="v0 = v0 + 1（就是 i++）"
-      />
+      <DecodeAnimCard />
+
       <Space wrap size={[16, 8]} style={{ marginBottom: 8 }}>
         <Tag color="blue">动作：add 加法</Tag>
         <Tag color="green">类型：-int 整数</Tag>

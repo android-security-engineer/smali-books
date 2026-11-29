@@ -6,6 +6,7 @@ import CodePane from '../../components/smali/CodePane';
 import { compareEntries, type RichCompareEntry } from '../../data/java-examples';
 import LessonShell from '../../components/lesson/LessonShell';
 import { InvokeResultFigure, ReverseIfFigure } from '../../components/lesson/figures';
+import ComparePairAnim from '../../components/lesson/ComparePairAnim';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
@@ -101,6 +102,12 @@ const ComparePage: React.FC = () => {
           <InvokeResultFigure />
           <ReverseIfFigure javaCondition="a > b" smaliCondition="a <= b" />
         </div>
+
+        <ComparePairAnim
+          javaCode={entry.javaCode}
+          smaliCode={entry.smaliCode}
+          anchors={entry.anchors.map((a) => ({ javaLines: a.java, smaliLines: a.smali, title: a.title, why: a.why }))}
+        />
 
         <Card size="small" style={{ marginBottom: 16 }}>
           <Space wrap>

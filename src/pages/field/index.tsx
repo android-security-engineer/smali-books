@@ -2,6 +2,7 @@ import React from 'react';
 import { Typography, Row, Col, Alert } from 'antd';
 import LessonShell from '../../components/lesson/LessonShell';
 import { FieldMatrixFigure, ArrayOperandFigure } from '../../components/lesson/figures';
+import FieldAccessAnimCard from '../../components/lesson/FieldAccessAnim';
 import { PlainTalk, SelfQuiz, TranslateBlock } from '../../components/lesson/explain';
 
 const { Paragraph, Text, Title } = Typography;
@@ -46,6 +47,7 @@ const FieldPage: React.FC = () => (
     </PlainTalk>
 
     <FieldMatrixFigure />
+    <FieldAccessAnimCard />
     <Title level={3}>一、字段：4 个字母拼出来的</Title>
     <Row gutter={[10, 10]}>
       {[

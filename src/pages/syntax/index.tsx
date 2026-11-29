@@ -4,6 +4,7 @@ import CodePane from '../../components/smali/CodePane';
 import LessonShell from '../../components/lesson/LessonShell';
 import { DescriptorFigure, MethodSkeletonFigure } from '../../components/lesson/figures';
 import { DirectivesFigure } from '../../components/lesson/miniFigures';
+import SkeletonAnimCard from '../../components/lesson/SkeletonAnim';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
@@ -85,6 +86,9 @@ const SyntaxPage: React.FC = () => {
             />
           </Col>
         </Row>
+
+        {/* 骨架动画：逐层展开 */}
+        <SkeletonAnimCard />
 
         {/* 方法骨架：独占一行，让图能完整显示 */}
         <Card title="🧩 一个方法长什么样（结构图）" style={{ marginTop: 20 }}>

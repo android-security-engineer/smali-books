@@ -14,6 +14,7 @@ import { Int } from '../../engine/types';
 import type { ControlFlowGraph } from '../../types';
 import LessonShell from '../../components/lesson/LessonShell';
 import { ReverseIfFigure } from '../../components/lesson/figures';
+import ControlFlowAnimCard from '../../components/lesson/ControlFlowAnim';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
@@ -489,6 +490,8 @@ const ControlFlowPage: React.FC = () => {
           style={{ marginBottom: 16 }}
         />
         <ReverseIfFigure javaCondition="a > b" smaliCondition="a <= b" />
+
+        <ControlFlowAnimCard />
 
         <Card size="small" style={{ marginBottom: 16 }}>
           <Space wrap>
