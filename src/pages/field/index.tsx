@@ -1,51 +1,10 @@
 import React from 'react';
-import { Typography, Card, Row, Col, Alert, Table } from 'antd';
+import { Typography, Row, Col, Alert } from 'antd';
 import LessonShell from '../../components/lesson/LessonShell';
 import { FieldMatrixFigure, ArrayOperandFigure } from '../../components/lesson/figures';
 import { PlainTalk, SelfQuiz, TranslateBlock } from '../../components/lesson/explain';
-import CodePane from '../../components/smali/CodePane';
 
 const { Paragraph, Text, Title } = Typography;
-
-const fieldSample = `.class public LPerson;
-.super Ljava/lang/Object;
-
-.field private name:Ljava/lang/String;
-.field private static count:I
-
-.method public getName()Ljava/lang/String;
-    .locals 1
-    iget-object v0, p0, LPerson;->name:Ljava/lang/String;
-    return-object v0
-.end method
-
-.method public setName(Ljava/lang/String;)V
-    .locals 0
-    iput-object p1, p0, LPerson;->name:Ljava/lang/String;
-    return-void
-.end method
-
-.method public static getCount()I
-    .locals 1
-    sget v0, LPerson;->count:I
-    return v0
-.end method`;
-
-const arraySample = `.method public static demo()I
-    .locals 4
-
-    const/4 v0, 0x3              # 长度 3
-    new-array v1, v0, [I        # v1 = new int[3]
-    const/4 v2, 0x0              # 下标 0
-    const/4 v0, 0x7              # 值 7
-    aput v0, v1, v2             # v1[0] = 7
-    const/4 v2, 0x1              # 下标 1
-    const/4 v0, 0x8              # 值 8
-    aput v0, v1, v2             # v1[1] = 8
-    aget v0, v1, v2             # v0 = v1[1]
-    array-length v3, v1         # v3 = v1.length
-    return v0
-.end method`;
 
 const FieldPage: React.FC = () => (
   <LessonShell
@@ -119,30 +78,41 @@ const FieldPage: React.FC = () => (
       note="p0 = this（实例方法）；p1 = 参数 name。iget 把字段读到寄存器，iput 把寄存器写回字段。"
     />
 
-    <Card title="一个完整类：字段 + 三个方法" styles={{ body: { padding: 0 } }} style={{ marginTop: 12 }}>
-      <CodePane source={fieldSample} fontSize={12.5} />
-    </Card>
 
     <Title level={3} style={{ marginTop: 24 }}>
       二、数组：四个基本操作
     </Title>
-    <Table
-      size="small"
-      pagination={false}
-      rowKey="op"
-      dataSource={[
-        { op: 'new-array vA, vB, [I', plain: '分配长度 vB 的数组，引用放 vA', java: 'new int[n]' },
-        { op: 'aget vA, vB, vC', plain: 'vA = vB[vC]', java: 'arr[i]' },
-        { op: 'aput vA, vB, vC', plain: 'vB[vC] = vA', java: 'arr[i] = x' },
-        { op: 'array-length vA, vB', plain: 'vA = vB.length', java: 'arr.length' },
-      ]}
-      columns={[
-        { title: '指令', dataIndex: 'op', render: (v) => <Text code>{v}</Text> },
-        { title: '人话', dataIndex: 'plain' },
-        { title: 'Java', dataIndex: 'java' },
-      ]}
-    />
     <ArrayOperandFigure />
+
+    {/* 数组完整流程：四步一张图，替代一整段示例代码 */}
+    <figure style={{ margin: '8px 0 14px' }}>
+      <svg viewBox="0 0 760 118" style={{ width: '100%', height: 'auto', display: 'block', background: '#fbfcfe', borderRadius: 8, border: '1px solid #eef0f4', padding: 4, boxSizing: 'border-box' }}>
+        <defs>
+          <marker id="af-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#bfbfbf" />
+          </marker>
+        </defs>
+        {[
+          { t: '① 分配', smali: 'new-array v1, v0, [I', java: 'new int[3]', c: '#2f54eb' },
+          { t: '② 写元素', smali: 'aput v0, v1, v2', java: 'arr[i] = 7', c: '#fa8c16' },
+          { t: '③ 读元素', smali: 'aget v0, v1, v2', java: 'x = arr[i]', c: '#52c41a' },
+          { t: '④ 取长度', smali: 'array-length v3, v1', java: 'arr.length', c: '#722ed1' },
+        ].map((step, i) => {
+          const x = 6 + i * 186;
+          return (
+            <g key={step.t}>
+              <rect x={x} y={22} width={166} height={78} rx={8} fill="#fff" stroke={step.c} strokeWidth={1.8} />
+              <rect x={x} y={22} width={166} height={22} rx={8} fill={step.c} opacity={0.12} />
+              <text x={x + 83} y={38} textAnchor="middle" fontSize={11} fontWeight={700} fill={step.c}>{step.t}</text>
+              <text x={x + 83} y={62} textAnchor="middle" fontSize={9.5} fontFamily="monospace" fill="#333">{step.smali}</text>
+              <text x={x + 83} y={82} textAnchor="middle" fontSize={9} fill="#8c8c8c" fontFamily="monospace">{step.java}</text>
+              {i < 3 && <line x1={x + 168} y1={60} x2={x + 180} y2={60} stroke="#bfbfbf" strokeWidth={1.5} markerEnd="url(#af-ar)" />}
+            </g>
+          );
+        })}
+        <text x={6} y={112} fontSize={10} fill="#8c8c8c">四个动作覆盖了读写数组的全部需求；数组本身也是对象（引用占一个寄存器）</text>
+      </svg>
+    </figure>
     <Alert
       type="warning"
       showIcon
@@ -151,9 +121,6 @@ const FieldPage: React.FC = () => (
       description='aget / aput 的第一个操作数不是"目标"，而是数组或值：aget 是"结果放哪"，aput 是"要写的值"。被修改的永远是数组元素本身。'
     />
 
-    <Card title="数组读写完整例子" styles={{ body: { padding: 0 } }} style={{ marginTop: 12 }}>
-      <CodePane source={arraySample} fontSize={12.5} />
-    </Card>
 
     <div style={{ marginTop: 16 }}>
       <Title level={5}>💡 记忆口诀</Title>

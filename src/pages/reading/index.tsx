@@ -199,53 +199,73 @@ const ReadingPage: React.FC = () => {
       </Card>
 
       <Title level={3}>指令名的"词根表"</Title>
-      <Paragraph>
-        记不住具体指令没关系，记住这些词根，遇到新指令也能拆：
-      </Paragraph>
-      <Row gutter={[10, 10]}>
-        {[
-          ['动作', 'move 搬运 / const 装常数 / add 加 / sub 减 / mul 乘 / div 除 / cmp 比较 / if 条件跳 / goto 跳转 / invoke 调方法 / get 读 / put 写 / new 创建 / return 返回'],
-          ['类型', '-int / -long / -float / -double 数值类型；-object 对象；-wide 64 位'],
-          ['前缀 i/s', 'i = instance 实例（需要对象）；s = static 静态（不需要对象）'],
-          ['变体 /x', '/2addr 目的寄存器兼作第一个源；/lit8 /lit16 第二个操作数是小常数；/from16 /16 用更宽的寄存器编号'],
-        ].map(([k, v]) => (
-          <Col xs={24} md={12} key={k}>
-            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: '10px 12px', height: '100%' }}>
-              <Tag color="purple">{k}</Tag>
-              <div style={{ fontSize: 13, marginTop: 6 }}>{v}</div>
-            </div>
-          </Col>
-        ))}
-      </Row>
+      <Paragraph type="secondary">记不住具体指令没关系，记住这些词根，遇到新指令也能拆：</Paragraph>
+      <figure style={{ margin: '0 0 16px' }}>
+        <svg viewBox="0 0 760 210" style={{ width: '100%', height: 'auto', display: 'block', background: '#fbfcfe', borderRadius: 10, border: '1px solid #eef0f4', padding: 6, boxSizing: 'border-box' }}>
+          {/* 四行词根，每行一个色带 */}
+          {[
+            { label: '动作', c: '#1890ff', items: ['move 搬', 'const 装常数', 'add/sub 加减', 'mul/div 乘除', 'cmp 比较', 'if 条件跳', 'goto 跳转', 'invoke 调用', 'get/put 读写', 'new 创建'] },
+            { label: '类型', c: '#52c41a', items: ['-int', '-long', '-float', '-double', '-object', '-wide'] },
+            { label: '前缀', c: '#fa8c16', items: ['i = instance 要对象', 's = static 不要对象'] },
+            { label: '变体', c: '#722ed1', items: ['/2addr 兼作源', '/lit8 小常数', '/lit16 小常数', '/16 宽编号'] },
+          ].map((row, ri) => (
+            <g key={row.label}>
+              <rect x={6} y={10 + ri * 48} width={62} height={40} rx={6} fill={row.c} opacity={0.14} />
+              <text x={37} y={34 + ri * 48} textAnchor="middle" fontSize={12} fontWeight={700} fill={row.c}>{row.label}</text>
+              {row.items.slice(0, 7).map((it, i) => {
+                const isWide = row.label === '前缀';
+                const w = isWide ? 210 : 90;
+                const gapX = isWide ? 218 : 96;
+                return (
+                  <g key={it}>
+                    <rect x={76 + i * gapX} y={18 + ri * 48} width={w} height={24} rx={4} fill="#fff" stroke={row.c} strokeWidth={1} />
+                    <text x={76 + i * gapX + w / 2} y={34 + ri * 48} textAnchor="middle" fontSize={isWide ? 10 : 9} fill={row.c}>{it}</text>
+                  </g>
+                );
+              })}
+            </g>
+          ))}
+          <text x={6} y={200} fontSize={10} fill="#8c8c8c">遇到陌生指令：按 - 和 / 切开，左边是动作、右边是类型或变体</text>
+        </svg>
+      </figure>
 
       <Title level={3} style={{ marginTop: 24 }}>
         三条"看起来简单、其实有坑"的指令
       </Title>
-      <Row gutter={[12, 12]}>
-        {[
-          {
-            name: 'invoke',
-            trap: '调用完不自动存返回值。必须紧跟 move-result（对象用 move-result-object）。',
-            color: '#722ed1',
-          },
-          {
-            name: 'move',
-            trap: '是复制不是交换。源寄存器不改变。',
-            color: '#1890ff',
-          },
-          {
-            name: 'if-xx',
-            trap: '条件成立才跳转，所以 Java 的 if (a>b) 常被编译成反向的 if-le。',
-            color: '#fa8c16',
-          },
-        ].map((t) => (
-          <Col xs={24} md={8} key={t.name}>
-            <Card size="small" title={<Text code style={{ color: t.color }}>{t.name}</Text>}>
-              <Text style={{ fontSize: 13 }}>{t.trap}</Text>
-            </Card>
-          </Col>
-        ))}
-      </Row>
+      {/* 三个坑：用图说，不用文字说 */}
+      <figure style={{ margin: '0 0 16px' }}>
+        <svg viewBox="0 0 760 150" style={{ width: '100%', height: 'auto', display: 'block', background: '#fbfcfe', borderRadius: 10, border: '1px solid #eef0f4', padding: 6, boxSizing: 'border-box' }}>
+          {/* 坑1：invoke */}
+          <rect x={6} y={8} width={240} height={134} rx={8} fill="#fff1f0" stroke="#ff4d4f" strokeWidth={1.2} />
+          <text x={20} y={28} fontSize={12} fontWeight={700} fill="#cf1322">① invoke</text>
+          <text x={20} y={48} fontSize={9.5} fontFamily="monospace" fill="#722ed1">{'invoke-virtual {v0}'}</text>
+          <text x={20} y={64} fontSize={9.5} fontFamily="monospace" fill="#ff4d4f">move-result v1  ← 必须紧跟</text>
+          <text x={20} y={86} fontSize={9} fill="#cf1322">✗ 漏掉 → 返回值丢失（悬空）</text>
+
+          {/* 坑2：move */}
+          <rect x={258} y={8} width={240} height={134} rx={8} fill="#e6f7ff" stroke="#1890ff" strokeWidth={1.2} />
+          <text x={272} y={28} fontSize={12} fontWeight={700} fill="#096dd9">② move</text>
+          <rect x={272} y={40} width={56} height={22} rx={4} fill="#fff" stroke="#1890ff" />
+          <text x={300} y={56} textAnchor="middle" fontSize={9} fontFamily="monospace" fill="#096dd9">v1=3</text>
+          <text x={334} y={56} fontSize={10} fill="#52c41a">← 复制</text>
+          <rect x={272} y={70} width={56} height={22} rx={4} fill="#fff" stroke="#1890ff" />
+          <text x={300} y={86} textAnchor="middle" fontSize={9} fontFamily="monospace" fill="#096dd9">p0=3</text>
+          <text x={334} y={86} fontSize={9} fill="#52c41a">源不变</text>
+          <text x={272} y={112} fontSize={9} fill="#cf1322">✗ 不是交换</text>
+
+          {/* 坑3：if */}
+          <rect x={510} y={8} width={240} height={134} rx={8} fill="#fff7e6" stroke="#fa8c16" strokeWidth={1.2} />
+          <text x={524} y={28} fontSize={12} fontWeight={700} fill="#d46b08">③ if-xx</text>
+          <text x={524} y={48} fontSize={9.5} fontFamily="monospace" fill="#d46b08">if-le → goto :else</text>
+          <text x={524} y={70} fontSize={9} fill="#8c8c8c">Java: if (a &gt; b)</text>
+          <text x={524} y={84} fontSize={9} fill="#52c41a">↓ 条件取反</text>
+          <text x={524} y={98} fontSize={9.5} fontFamily="monospace" fill="#d46b08">if (a &lt;= b)</text>
+          <text x={524} y={124} fontSize={9} fill="#cf1322">✗ 看到 if 先取反</text>
+        </svg>
+        <figcaption style={{ marginTop: 6, fontSize: 12, color: '#8c8c8c' }}>
+          三张图分别对应"返回值悬空""复制不是交换""条件取反"，都是读真实代码时最容易踩的地方。
+        </figcaption>
+      </figure>
 
       <Card style={{ marginTop: 24, background: '#fafafa' }}>
         <Space>

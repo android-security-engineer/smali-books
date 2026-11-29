@@ -467,3 +467,77 @@ export const instructionFamilyFigure = (opcode: string, category: string): React
 };
 
 export { C as FIG_COLORS, mono as FIG_MONO };
+
+// ============================================================
+// 自测题解析配图
+// ============================================================
+
+/** 寄存器总数：显示格子 + 参数标注 */
+export const QuizRegisterLayout: React.FC<{ locals: number; params: string[]; isStatic: boolean }> = ({ locals, params, isStatic }) => {
+  const cells: Array<{ name: string; sub: string; tone: 'blue' | 'green' }> = [];
+  for (let i = 0; i < locals; i++) cells.push({ name: `v${i}`, sub: '局部', tone: 'blue' });
+  let pIdx = 0;
+  if (!isStatic) {
+    cells.push({ name: `v${locals}`, sub: 'this(p0)', tone: 'green' });
+    pIdx = 1;
+  }
+  params.forEach((p, i) => {
+    cells.push({ name: `v${locals + pIdx}`, sub: `${p}(p${pIdx})`, tone: 'green' });
+    pIdx += 1;
+    void i;
+  });
+  return (
+    <MiniFig w={Math.max(280, cells.length * 74 + 20)} h={74}>
+      {cells.map((c, i) => (
+        <MiniBox key={i} x={8 + i * 72} y={6} w={66} h={46} label={c.name} sub={c.sub} tone={c.tone} />
+      ))}
+      <MiniLabel x={8} y={68} text={`共 ${cells.length} 个寄存器`} size={9.5} color={C.gray} />
+    </MiniFig>
+  );
+};
+
+/** invoke 之后必须 move-result */
+export const QuizInvokeFlow: React.FC = () => (
+  <MiniFig w={330} h={72}>
+    <MiniBox x={4} y={8} w={90} h={28} label="invoke" tone="purple" />
+    <MiniLabel x={98} y={26} text="→" size={12} color={C.gray} />
+    <MiniBox x={116} y={8} w={110} h={28} label="move-result" tone="red" />
+    <MiniLabel x={4} y={54} text="漏掉 → 返回值悬空丢失" size={10} color={C.red} bold />
+    <MiniLabel x={4} y={68} text="返回对象用 -object 后缀" size={9.5} color={C.gray} />
+  </MiniFig>
+);
+
+/** if 条件取反 */
+export const QuizReverseIf: React.FC = () => (
+  <MiniFig w={300} h={62}>
+    <MiniLabel x={4} y={14} text="Java:  if (a > b)" size={10} color={C.blue} mono />
+    <MiniLabel x={4} y={32} text="Smali: if-le (a <= b) → 跳 else" size={10} color={C.orange} mono />
+    <MiniLabel x={4} y={52} text="看到 if，心里先取反一次" size={9.5} color={C.red} bold />
+  </MiniFig>
+);
+
+/** long 占两格 */
+export const QuizLongTwo: React.FC = () => (
+  <MiniFig w={300} h={56}>
+    <MiniBox x={4} y={6} w={46} h={24} label="p0" sub="低" tone="orange" />
+    <MiniBox x={54} y={6} w={46} h={24} label="p1" sub="高" tone="orange" dashedBorder />
+    <MiniLabel x={106} y={22} text="= long a" size={9.5} color={C.orange} />
+    <MiniBox x={170} y={6} w={46} h={24} label="p2" sub="低" tone="orange" />
+    <MiniBox x={220} y={6} w={46} h={24} label="p3" sub="高" tone="orange" dashedBorder />
+    <MiniLabel x={106} y={46} text="= long b（第二个参数从 p2 开始）" size={9} color={C.gray} />
+  </MiniFig>
+);
+
+/** 类型描述符 */
+export const QuizDescriptor: React.FC = () => (
+  <MiniFig w={300} h={42}>
+    {[['I', 'int', C.cyan], ['Z', 'boolean', C.cyan], ['J', 'long', C.orange], ['V', 'void', C.gray]].map(([d, j, c], i) => (
+      <g key={d as string}>
+        <rect x={4 + i * 74} y={6} width={68} height={30} rx={5} fill="#fff" stroke={c as string} />
+        <text x={38 + i * 74} y={27} textAnchor="middle" fontSize={10} fill={c as string} fontWeight={700}>{d} = {j}</text>
+      </g>
+    ))}
+  </MiniFig>
+);
+
+export const mapQuizFigure = { QuizRegisterLayout, QuizInvokeFlow, QuizReverseIf, QuizLongTwo, QuizDescriptor };

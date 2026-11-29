@@ -1,34 +1,11 @@
 import React from 'react';
-import { Typography, Card, Row, Col, Table, Tag, Space, Alert, Collapse } from 'antd';
+import { Typography, Card, Row, Col, Table, Space, Alert, Collapse } from 'antd';
 import CodePane from '../../components/smali/CodePane';
 import LessonShell from '../../components/lesson/LessonShell';
 import { DescriptorFigure, MethodSkeletonFigure } from '../../components/lesson/figures';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
-
-const descriptorTable = [
-  { desc: 'V', java: 'void', regs: '0', note: '只能作为返回类型' },
-  { desc: 'Z', java: 'boolean', regs: '1', note: '0 = false，非 0 = true' },
-  { desc: 'B', java: 'byte', regs: '1' },
-  { desc: 'S', java: 'short', regs: '1' },
-  { desc: 'C', java: 'char', regs: '1', note: 'UTF-16 字符，存为 int' },
-  { desc: 'I', java: 'int', regs: '1', note: '最常用的类型' },
-  { desc: 'J', java: 'long', regs: '2', note: '占两个寄存器！' },
-  { desc: 'F', java: 'float', regs: '1' },
-  { desc: 'D', java: 'double', regs: '2', note: '占两个寄存器！' },
-  { desc: 'Lcom/example/Foo;', java: 'Foo（对象）', regs: '1', note: '对象引用' },
-  { desc: '[I', java: 'int[]', regs: '1', note: '数组也是对象引用' },
-  { desc: '[Ljava/lang/String;', java: 'String[]', regs: '1' },
-];
-
-const registerSample = `.method public static foo(II)I
-    .locals 1
-    # locals=1, 参数 I+I 占 2 个寄存器
-    # 总共 3 个寄存器：v0(局部) v1(=p0) v2(=p1)
-    add-int v0, p0, p1
-    return v0
-.end method`;
 
 const mainWorkflow = `# 一个典型的 Smali 文件（简化版）
 .class public Lcom/example/Main;
@@ -45,6 +22,14 @@ const mainWorkflow = `# 一个典型的 Smali 文件（简化版）
     const-string v1, "hello"
     invoke-virtual {v0, v1}, Ljava/io/PrintStream;->println(Ljava/lang/String;)V
     return-void
+.end method`;
+
+const registerSample = `.method public static foo(II)I
+    .locals 1
+    # locals=1, 参数 I+I 占 2 个寄存器
+    # 总共 3 个寄存器：v0(局部) v1(=p0) v2(=p1)
+    add-int v0, p0, p1
+    return v0
 .end method`;
 
 const directives: Array<{ d: string; meaning: string; example: string }> = [
@@ -107,55 +92,38 @@ const SyntaxPage: React.FC = () => {
           </Col>
           <Col xs={24} lg={12}>
             <DescriptorFigure />
-            <Card title="🏷 类型描述符对照表">
-              <Table
-                size="small"
-                pagination={false}
-                dataSource={descriptorTable.map((d) => ({ ...d, key: d.desc }))}
-                scroll={{ x: 520 }}
-                columns={[
-                  { title: '描述符', dataIndex: 'desc', width: 170, render: (v) => <Text code style={{ fontSize: 12 }}>{v}</Text> },
-                  { title: 'Java 类型', dataIndex: 'java', width: 140 },
-                  {
-                    title: '占寄存器',
-                    dataIndex: 'regs',
-                    width: 70,
-                    render: (v) => <Tag color={v === '2' ? 'red' : 'default'}>{v}</Tag>,
-                  },
-                  { title: '说明', dataIndex: 'note', render: (v) => <span style={{ color: '#666', fontSize: 12 }}>{v ?? ''}</span> },
-                ]}
-              />
-              <Alert
-                style={{ marginTop: 12 }}
-                type="warning"
-                showIcon
-                message="最容易踩的坑：long 和 double 占两个寄存器"
-                description="所以在方法参数列表里，long 会让后面的 p 编号整体后移一位。写 Smali 时算错寄存器数是最高频的错误。"
-              />
-            </Card>
+            <Alert
+              style={{ marginTop: 12 }}
+              type="warning"
+              showIcon
+              title="最容易踩的坑：long 和 double 占两个寄存器"
+              description="所以在方法参数列表里，long 会让后面的 p 编号整体后移一位。写 Smali 时算错寄存器数是最高频的错误。"
+            />
           </Col>
         </Row>
 
+        {/* 方法骨架：独占一行，让图能完整显示 */}
+        <Card title="🧩 一个方法长什么样（结构图）" style={{ marginTop: 20 }}>
+          <MethodSkeletonFigure />
+        </Card>
+
+        {/* 寄存器手算 + 常用指令 */}
         <Row gutter={[20, 20]} style={{ marginTop: 20 }}>
           <Col xs={24} lg={12}>
-            <MethodSkeletonFigure />
-          <Card title="🧮 .locals 与寄存器分配：手算一遍" style={{ height: '100%' }}>
+            <Card title="🧮 .locals 与寄存器分配：手算一遍" style={{ height: '100%' }}>
               <Paragraph>
                 规则非常简单：<Text strong>总寄存器 = .locals + 参数寄存器</Text>，其中
                 实例方法多一个 <Text code>this</Text>。
               </Paragraph>
-              <CodePane source={registerSample} fontSize={12.5} showLineNumbers={false} />
-              <Paragraph style={{ marginTop: 8 }}>
-                上例：<Text code>.locals 1</Text> + 参数 <Text code>I+I</Text> = 2 → 共 3 个寄存器。
-                <Text strong>v0</Text> 是局部变量，<Text strong>v1/p0</Text> 和 <Text strong>v2/p1</Text> 是同一组寄存器的两个名字。
-              </Paragraph>
-              <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-                想让 long 参数占两个寄存器？把签名改成 <Text code>(JI)I</Text> 就知道了。
+              <CodePane source={registerSample} fontSize={12} showLineNumbers={false} />
+              <Paragraph style={{ marginTop: 8, marginBottom: 0 }}>
+                <Text code>.locals 1</Text> + 参数 <Text code>I+I</Text> = 2 → 共 3 个寄存器。
+                <Text strong> v1/p0</Text>、<Text strong>v2/p1</Text> 是同一组寄存器的两个名字。
               </Paragraph>
             </Card>
           </Col>
           <Col xs={24} lg={12}>
-            <Card title="🔧 常用指令（directive）速览">
+            <Card title="🔧 常用指令（directive）速览" style={{ height: '100%' }}>
               <Table
                 size="small"
                 pagination={false}

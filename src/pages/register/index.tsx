@@ -7,6 +7,7 @@ import { parseMethod } from '../../engine/parser';
 import LessonShell from '../../components/lesson/LessonShell';
 import { RegisterGridFigure } from '../../components/lesson/figures';
 import { SelfQuiz } from '../../components/lesson/explain';
+import { QuizRegisterLayout, QuizLongTwo } from '../../components/lesson/miniFigures';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -160,9 +161,9 @@ const RegisterPage: React.FC = () => {
         quiz={
         <SelfQuiz
           items={[
-            { question: '.locals 1、带一个 int 参数的实例方法，一共几个寄存器？', options: ['1 个', '2 个', '3 个'], answer: 2, explanation: '.locals 1 = v0；this = v1（p0）；int 参数 = v2（p1）。共 3 个。' },
-            { question: '静态方法和实例方法最大的不同是什么？', options: ['寄存器个数算法：实例方法多一个 this 占 p0', '没有不同', '静态方法不能用 p 寄存器'], answer: 0, explanation: '实例方法的 p0 永远是 this，参数从 p1 开始；静态方法没有 this，参数从 p0 开始。' },
-            { question: 'long a、long b 两个参数在方法里占几个寄存器？', options: ['2 个', '4 个', '1 个'], answer: 1, explanation: 'long 占两个 32 位寄存器，所以两个 long 参数共 4 个：p0+p1、p2+p3。' },
+            { question: '.locals 1、带一个 int 参数的实例方法，一共几个寄存器？', options: ['1 个', '2 个', '3 个'], answer: 2, explanation: '.locals 1 = v0；this = v1（p0）；int 参数 = v2（p1）。共 3 个。', figure: <QuizRegisterLayout locals={1} params={['int']} isStatic={false} /> },
+            { question: '静态方法和实例方法最大的不同是什么？', options: ['寄存器个数算法：实例方法多一个 this 占 p0', '没有不同', '静态方法不能用 p 寄存器'], answer: 0, explanation: '实例方法的 p0 永远是 this，参数从 p1 开始；静态方法没有 this，参数从 p0 开始。', figure: <QuizRegisterLayout locals={0} params={['int']} isStatic={true} /> },
+            { question: 'long a、long b 两个参数在方法里占几个寄存器？', options: ['2 个', '4 个', '1 个'], answer: 1, explanation: 'long 占两个 32 位寄存器，所以两个 long 参数共 4 个：p0+p1、p2+p3。', figure: <QuizLongTwo /> },
           ]}
         />
         }

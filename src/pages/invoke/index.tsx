@@ -178,23 +178,29 @@ const InvokePage: React.FC = () => {
       <Title level={3} style={{ marginTop: 24 }}>
         四、完整例子：一段字符串拼接
       </Title>
-      <Paragraph type="secondary">逐行读这段，注意每一次 invoke 后面跟了什么。</Paragraph>
-      <Card styles={{ body: { padding: 0 } }}>
-        <CodePane source={sampleSmali} fontSize={12.5} />
-      </Card>
-
-      <Card size="small" title="这段方法的寄存器布局" style={{ marginTop: 12 }}>
-        <RegisterBoard
-          values={{ v0: '@PrintStream', v1: '✗(被复用)', v2: '@StringBuilder', }}
-          totalRegisters={method.totalRegisters}
-          locals={method.locals}
-          params={[]}
-          compact
-        />
-        <Paragraph style={{ marginTop: 8, marginBottom: 0, fontSize: 12, color: '#8c8c8c' }}>
-          .locals 3 → v0、v1、v2 三个格子。注意 v2 被复用了好几次（StringBuilder 每次 append 都会返回自己）。
-        </Paragraph>
-      </Card>
+      <Row gutter={12}>
+        <Col xs={24} lg={13}>
+          <Card size="small" title="Smali 源码（逐行看 invoke / move-result 配对）" styles={{ body: { padding: 0 } }}>
+            <CodePane source={sampleSmali} fontSize={11.5} />
+          </Card>
+        </Col>
+        <Col xs={24} lg={11}>
+          <Card size="small" title="寄存器在怎么变" style={{ height: '100%' }}>
+            <RegisterBoard
+              values={{ v0: '@PrintStream', v1: '" Books"', v2: '@StringBuilder(已拼好)' }}
+              totalRegisters={method.totalRegisters}
+              locals={method.locals}
+              params={[]}
+              compact
+            />
+            <div style={{ marginTop: 10, fontSize: 12, color: '#595959', lineHeight: 1.7 }}>
+              <div>· <Text strong>v0</Text> 先装 PrintStream，最后被复用为字符串</div>
+              <div>· <Text strong>v1</Text> 装每个字符串常量</div>
+              <div>· <Text strong>v2</Text> 每次 append 都返回自己，所以能一路链式调用</div>
+            </div>
+          </Card>
+        </Col>
+      </Row>
 
       <div style={{ marginTop: 16 }}>
         <Table

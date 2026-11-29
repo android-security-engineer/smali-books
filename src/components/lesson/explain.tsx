@@ -132,6 +132,8 @@ export interface QuizItem {
   options: string[];
   answer: number;
   explanation: string;
+  /** 答完后展示的小图：用图替代一大段解释，是"一图抵千言"落到自测环节 */
+  figure?: React.ReactNode;
 }
 
 export const SelfQuiz: React.FC<{ items: QuizItem[] }> = ({ items }) => {
@@ -182,10 +184,19 @@ export const SelfQuiz: React.FC<{ items: QuizItem[] }> = ({ items }) => {
               })}
             </Space>
             {picked !== undefined && (
-              <Paragraph style={{ marginTop: 8, marginBottom: 0, fontSize: 13, color: '#595959' }}>
-                <Text strong>为什么：</Text>
-                {q.explanation}
-              </Paragraph>
+              <div style={{ marginTop: 8, background: '#fbfcfe', border: '1px solid #eef0f4', borderRadius: 8, padding: 10 }}>
+                {q.figure ? (
+                  <>
+                    {q.figure}
+                    <div style={{ fontSize: 12, color: '#8c8c8c', marginTop: 4 }}>{q.explanation}</div>
+                  </>
+                ) : (
+                  <Paragraph style={{ margin: 0, fontSize: 13, color: '#595959' }}>
+                    <Text strong>为什么：</Text>
+                    {q.explanation}
+                  </Paragraph>
+                )}
+              </div>
             )}
           </div>
         );
