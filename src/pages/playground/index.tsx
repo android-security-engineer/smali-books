@@ -149,6 +149,33 @@ const examples: Example[] = [
   },
 ];
 
+
+/** 实验室的工作方式：改一行 → 运行 → 看寄存器 → 理解 */
+const LabFlowFigure: React.FC = () => (
+  <figure style={{ margin: '0 0 16px' }}>
+    <svg viewBox="0 0 720 96" style={{ width: '100%', maxWidth: 720, height: 'auto', display: 'block' }}>
+      <defs>
+        <marker id="lab-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#bfbfbf" />
+        </marker>
+      </defs>
+      {[
+        { t: '改一行代码', sub: '删掉 move-result 试试', c: '#722ed1', bg: '#f9f0ff' },
+        { t: '点运行', sub: '引擎真的执行', c: '#1890ff', bg: '#e6f7ff' },
+        { t: '看寄存器', sub: '哪一格变了、变成什么', c: '#52c41a', bg: '#f6ffed' },
+        { t: '懂了', sub: '比看十遍解释管用', c: '#fa8c16', bg: '#fff7e6' },
+      ].map((x, i) => (
+        <g key={x.t}>
+          <rect x={8 + i * 180} y={20} width={150} height={56} rx={10} fill={x.bg} stroke={x.c} strokeWidth={2} />
+          <text x={83 + i * 180} y={44} textAnchor="middle" fontSize={13} fontWeight={700} fill={x.c}>{x.t}</text>
+          <text x={83 + i * 180} y={62} textAnchor="middle" fontSize={10.5} fill="#8c8c8c">{x.sub}</text>
+          {i < 3 && <line x1={160 + i * 180} y1={48} x2={184 + i * 180} y2={48} stroke="#bfbfbf" strokeWidth={2} markerEnd="url(#lab-ar)" />}
+        </g>
+      ))}
+    </svg>
+  </figure>
+);
+
 const PlaygroundPage: React.FC = () => {
   const [exampleKey, setExampleKey] = useState('add');
   const example = examples.find((e) => e.key === exampleKey)!;
@@ -230,6 +257,7 @@ const PlaygroundPage: React.FC = () => {
           你可以随便改源码、改参数，马上看到每一步发生了什么。学 Smali 最快的办法，就是自己动手试一试。
         </Paragraph>
 
+        <LabFlowFigure />
         <Alert
           type="success"
           showIcon

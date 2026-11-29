@@ -110,6 +110,36 @@ const examples: ExampleSet[] = [
   },
 ];
 
+
+/** 一条指令 → 一个寄存器的变化，用图说清楚 */
+const InstructionEffectFigure: React.FC = () => (
+  <figure style={{ margin: '0 0 16px' }}>
+    <svg viewBox="0 0 720 130" style={{ width: '100%', maxWidth: 720, height: 'auto', display: 'block' }}>
+      <defs>
+        <marker id="ie-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff4d4f" />
+        </marker>
+      </defs>
+      <text x={16} y={24} fontSize={11} fill="#8c8c8c">执行前</text>
+      <rect x={16} y={36} width={110} height={46} rx={8} fill="#e6f7ff" stroke="#1890ff" strokeWidth={2} />
+      <text x={71} y={58} textAnchor="middle" fontSize={13} fontWeight={700} fill="#1890ff">v0 = 0</text>
+      <text x={71} y={75} textAnchor="middle" fontSize={10} fill="#8c8c8c">旧值</text>
+
+      <text x={160} y={62} fontSize={13} fontFamily="monospace" fill="#722ed1">add-int/lit8 v0, v0, 1</text>
+      <line x1={352} y1={58} x2={396} y2={58} stroke="#ff4d4f" strokeWidth={2} markerEnd="url(#ie-ar)" />
+
+      <text x={410} y={24} fontSize={11} fill="#8c8c8c">执行后</text>
+      <rect x={410} y={36} width={118} height={46} rx={8} fill="#fff1f0" stroke="#ff4d4f" strokeWidth={2} />
+      <text x={469} y={58} textAnchor="middle" fontSize={13} fontWeight={700} fill="#ff4d4f">v0 = 1</text>
+      <text x={469} y={75} textAnchor="middle" fontSize={10} fill="#8c8c8c">新值（红 = 变了）</text>
+
+      <rect x={542} y={36} width={164} height={46} rx={8} fill="#fafafa" stroke="#e8e8e8" />
+      <text x={554} y={56} fontSize={11.5} fill="#595959">其他寄存器不动。</text>
+      <text x={554} y={73} fontSize={11.5} fill="#595959">只盯变红的格子。</text>
+    </svg>
+  </figure>
+);
+
 const InstructionPage: React.FC = () => {
   const [selectedKey, setSelectedKey] = useState('add');
   const example = examples.find((e) => e.key === selectedKey)!;
@@ -222,6 +252,7 @@ const InstructionPage: React.FC = () => {
           </div>
         </Card>
 
+        <InstructionEffectFigure />
         <Alert
           type="info"
           showIcon

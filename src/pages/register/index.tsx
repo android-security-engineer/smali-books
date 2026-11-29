@@ -5,6 +5,7 @@ import RegisterBoard from '../../components/smali/RegisterBoard';
 import CodePane from '../../components/smali/CodePane';
 import { parseMethod } from '../../engine/parser';
 import LessonShell from '../../components/lesson/LessonShell';
+import { RegisterGridFigure } from '../../components/lesson/figures';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
@@ -216,24 +217,19 @@ const RegisterPage: React.FC = () => {
             </Tag>
           </div>
 
-          <RegisterBoard
-            values={Object.fromEntries(
-              Array.from({ length: method.totalRegisters }, (_, i) => {
-                const p = method.params.find((x) => x.vIndex === i);
-                const high = method.params.find((x) => x.wide && x.vIndex + 1 === i);
-                return [
-                  'v' + i,
-                  p ? (p.isThis ? '@this' : p.wide ? '（低 32 位）' : '值') : high ? '（高 32 位）' : '',
-                ];
-              }),
-            )}
-            totalRegisters={method.totalRegisters}
-            locals={method.locals}
-            params={method.params}
-            showAliases={showAliases}
-          />
+          {/* 图解版：一眼看出 p 是 v 的别名、long 为什么占两格 */}
+          <div style={{ marginTop: 4 }}>
+            <RegisterGridFigure
+              locals={method.locals}
+              isStatic={method.isStatic}
+              params={method.params
+                .filter((p) => !p.isThis)
+                .map((p, i) => ({ label: `参数 ${i}`, wide: p.wide }))}
+              caption="箭头下面是 p 编号：同一个格子有两个名字，pN 永远等于 v(locals + N)"
+            />
+          </div>
 
-          <Divider style={{ margin: '16px 0 12px' }} />
+          <Divider style={{ margin: '8px 0 12px' }} />
 
           <Row gutter={16}>
             <Col xs={24} md={14}>

@@ -3,8 +3,9 @@ import { Typography, Card, Row, Col, Input, Space, Tag, Alert } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import LessonShell from '../../components/lesson/LessonShell';
 import { PlainTalk, SelfQuiz } from '../../components/lesson/explain';
+import { MiniIconFigure } from '../../components/lesson/figures';
 
-const { Paragraph, Text, Title } = Typography;
+const { Paragraph, Text } = Typography;
 
 interface Term {
   key: string;
@@ -200,10 +201,7 @@ const GlossaryPage: React.FC = () => {
         />
       }
     >
-      <PlainTalk>
-        这些词你不用背。遇到时来这里查一下、看懂一句人话、看一个例子就行。
-        课程里反复出现的其实就十来个词，看两遍自然就记住了。
-      </PlainTalk>
+      <PlainTalk>不用背。遇到不认识的词，来这里看一句人话 + 一个例子就行。</PlainTalk>
 
       <Card size="small" style={{ marginBottom: 16 }}>
         <Input
@@ -226,6 +224,24 @@ const GlossaryPage: React.FC = () => {
             </Tag>
           ))}
         </Space>
+      </Card>
+
+      {/* 三个最核心的术语：先用图钉住 */}
+      <Card size="small" title="先看这三个图，术语就立住了" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+          {[
+            { k: 'register' as const, t: '寄存器', d: '所有数据都存在这种小格子里' },
+            { k: 'invoke' as const, t: 'invoke + move-result', d: '调方法要两步：先调，再取返回值' },
+            { k: 'descriptor' as const, t: '类型描述符', d: 'I 就是 int，J 是 long' },
+            { k: 'branch' as const, t: '条件跳转', d: '条件成立才跳，所以 if 是反的' },
+          ].map((x) => (
+            <div key={x.k} style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 10, textAlign: 'center' }}>
+              <MiniIconFigure kind={x.k} />
+              <div style={{ fontWeight: 600, fontSize: 13, marginTop: 2 }}>{x.t}</div>
+              <div style={{ fontSize: 11.5, color: '#8c8c8c' }}>{x.d}</div>
+            </div>
+          ))}
+        </div>
       </Card>
 
       <Row gutter={[12, 12]}>
@@ -273,14 +289,6 @@ const GlossaryPage: React.FC = () => {
       </Row>
       {filtered.length === 0 && <Text type="secondary">没有匹配的术语</Text>}
 
-      <div style={{ marginTop: 16 }}>
-        <Title level={5}>📌 只记三个就够开始</Title>
-        <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-          如果一次记不住这么多，先记这三个：<Text strong>寄存器</Text>（数据放哪）、
-          <Text strong>类型描述符</Text>（I 就是 int）、<Text strong>invoke</Text>（调方法）。
-          这三个是读任何一条 Smali 都会遇到的东西。
-        </Paragraph>
-      </div>
     </LessonShell>
   );
 };

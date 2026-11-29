@@ -31,6 +31,71 @@ function saveDone(done: Set<string>) {
   }
 }
 
+
+/** 每章一个极简示意图：让用户点进去之前就"看到"这一章学什么 */
+const ChapterVisual: React.FC<{ chapterId: string; color: string }> = ({ chapterId, color }) => {
+  void color;
+  const w = 520;
+  const h = 54;
+  const common = { width: '100%', maxWidth: w, height: h, display: 'block', margin: '6px 0 2px' } as const;
+
+  if (chapterId === 'intro') {
+    // 源 → 字节码 → Smali 的三段箭头
+    return (
+      <svg viewBox={`0 0 ${w} ${h}`} style={common}>
+        {['Java 源码', 'class 字节码', 'dex 二进制', 'Smali'].map((t, i) => (
+          <g key={t}>
+            <rect x={4 + i * 128} y={10} width={112} height={30} rx={6} fill={i === 3 ? '#f9f0ff' : '#f0f7ff'} stroke={i === 3 ? '#722ed1' : '#bae0ff'} />
+            <text x={60 + i * 128} y={30} textAnchor="middle" fontSize={11} fill={i === 3 ? '#722ed1' : '#666'}>{t}</text>
+            {i < 3 && <text x={122 + i * 128} y={31} fontSize={11} fill="#bfbfbf">›</text>}
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (chapterId === 'file') {
+    // 文件骨架：类头 + 方法 + .locals
+    return (
+      <svg viewBox={`0 0 ${w} ${h}`} style={common}>
+                               {[['.class', '#fa8c16'], ['.method', '#1890ff'], ['.locals', '#52c41a'], ['return', '#722ed1']].map(([t, c], i) => (
+          <g key={t}>
+            <rect x={4 + i * 130} y={10} width={114} height={30} rx={6} fill="#fbfcfe" stroke={c as string} />
+            <text x={61 + i * 130} y={30} textAnchor="middle" fontSize={11} fontFamily="monospace" fill={c as string}>{t}</text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (chapterId === 'instruction') {
+    // 三步拆解条
+    return (
+      <svg viewBox={`0 0 ${w} ${h}`} style={common}>
+        <text x={4} y={30} fontSize={12} fontFamily="monospace" fill="#722ed1">add-int v0, v1, v2</text>
+        {[['拆名字', '#1890ff'], ['数操作数', '#fa8c16'], ['念成句', '#52c41a']].map(([t, c], i) => (
+          <g key={t}>
+            <rect x={190 + i * 112} y={14} width={100} height={22} rx={11} fill="#fff" stroke={c as string} />
+            <text x={240 + i * 112} y={29} textAnchor="middle" fontSize={10.5} fill={c as string}>{t}</text>
+            {i < 2 && <text x={294 + i * 112} y={29} fontSize={11} fill="#bfbfbf">›</text>}
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  // 第 3 章：Java ↔ Smali 双向 + 可执行
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} style={common}>
+      <rect x={4} y={14} width={140} height={26} rx={6} fill="#e6f7ff" stroke="#1890ff" />
+      <text x={74} y={32} textAnchor="middle" fontSize={11} fill="#096dd9">Java 源码</text>
+      <text x={158} y={32} fontSize={13} fill="#bfbfbf">⇄</text>
+      <rect x={180} y={14} width={140} height={26} rx={6} fill="#f6ffed" stroke="#52c41a" />
+      <text x={250} y={32} textAnchor="middle" fontSize={11} fill="#389e0d">Smali 指令</text>
+      <text x={334} y={32} fontSize={13} fill="#bfbfbf">⇒</text>
+      <rect x={356} y={14} width={152} height={26} rx={6} fill="#fff1f0" stroke="#ff4d4f" />
+      <text x={432} y={32} textAnchor="middle" fontSize={11} fill="#cf1322">实际跑一遍看结果</text>
+    </svg>
+  );
+};
+
 const kindBadge = {
   lesson: { icon: <BookOutlined />, label: '课程', color: 'blue' },
   tool: { icon: <ToolOutlined />, label: '工具', color: 'orange' },
@@ -105,6 +170,7 @@ const HomePage: React.FC = () => {
             <Text strong style={{ fontSize: 17, color: ch.color }}>{ch.title}</Text>
             <Text type="secondary" style={{ fontSize: 13 }}>{ch.subtitle}</Text>
           </div>
+          <ChapterVisual chapterId={ch.id} color={ch.color} />
 
           <Row gutter={[12, 12]} style={{ marginTop: 12 }}>
             {ch.lessons.map((l) => {

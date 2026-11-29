@@ -7,6 +7,7 @@ import { runSmali } from '../../engine/executor';
 import { Int } from '../../engine/types';
 import type { ControlFlowGraph } from '../../types';
 import LessonShell from '../../components/lesson/LessonShell';
+import { ReverseIfFigure } from '../../components/lesson/figures';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
@@ -454,9 +455,10 @@ const ControlFlowPage: React.FC = () => {
           type="warning"
           showIcon
           message="关键理解"
-          description="if 指令是「条件成立才跳转」，所以 Java 的 if (a > b) 编译出来反而长成 if-le（a <= b）。看 Smali 的 if 条件时，记得在心里做一次取反。"
+          description="if 指令是「条件成立才跳转」，所以 Java 的 if (a > b) 编译出来反而长成 if-le（a <= b）。看图："
           style={{ marginBottom: 16 }}
         />
+        <ReverseIfFigure javaCondition="a > b" smaliCondition="a <= b" />
 
         <Card size="small" style={{ marginBottom: 16 }}>
           <Space wrap>

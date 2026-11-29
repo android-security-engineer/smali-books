@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Typography, Card, Row, Col, Table, Alert, Segmented } from 'antd';
 import LessonShell from '../../components/lesson/LessonShell';
 import { PlainTalk, SelfQuiz, TranslateBlock } from '../../components/lesson/explain';
+import { InvokeResultFigure } from '../../components/lesson/figures';
 import CodePane from '../../components/smali/CodePane';
 import RegisterBoard from '../../components/smali/RegisterBoard';
 import { parseMethod } from '../../engine/parser';
@@ -159,6 +160,7 @@ const InvokePage: React.FC = () => {
       <Title level={3} style={{ marginTop: 24 }}>
         三、最容易漏的一步：move-result
       </Title>
+      <InvokeResultFigure />
       <Alert
         type="error"
         showIcon

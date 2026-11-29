@@ -2,6 +2,7 @@ import React from 'react';
 import { Typography, Card, Row, Col, Table, Tag, Space, Alert, Collapse } from 'antd';
 import CodePane from '../../components/smali/CodePane';
 import LessonShell from '../../components/lesson/LessonShell';
+import { DescriptorFigure, MethodSkeletonFigure } from '../../components/lesson/figures';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
@@ -105,6 +106,7 @@ const SyntaxPage: React.FC = () => {
             </Card>
           </Col>
           <Col xs={24} lg={12}>
+            <DescriptorFigure />
             <Card title="🏷 类型描述符对照表">
               <Table
                 size="small"
@@ -136,7 +138,8 @@ const SyntaxPage: React.FC = () => {
 
         <Row gutter={[20, 20]} style={{ marginTop: 20 }}>
           <Col xs={24} lg={12}>
-            <Card title="🧮 .locals 与寄存器分配：手算一遍" style={{ height: '100%' }}>
+            <MethodSkeletonFigure />
+          <Card title="🧮 .locals 与寄存器分配：手算一遍" style={{ height: '100%' }}>
               <Paragraph>
                 规则非常简单：<Text strong>总寄存器 = .locals + 参数寄存器</Text>，其中
                 实例方法多一个 <Text code>this</Text>。

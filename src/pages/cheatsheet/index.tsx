@@ -222,6 +222,51 @@ const formats: Array<{ name: string; explain: string; example: string }> = [
   { name: '51l', explain: '8 位寄存器 + 64 位立即数', example: 'const-wide v0, 0x123456789L' },
 ];
 
+
+/** 指令名 = 前缀 + 动作 + 类型/变体：一张图讲清所有指令的命名规则 */
+const NamingFigure: React.FC = () => (
+  <figure style={{ margin: '0 0 16px' }}>
+    <svg viewBox="0 0 760 200" style={{ width: '100%', maxWidth: 760, height: 'auto', display: 'block' }}>
+      <defs>
+        <marker id="nf-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#bfbfbf" />
+        </marker>
+      </defs>
+      {/* 顶部：一个完整指令的分段 */}
+      <text x={16} y={24} fontSize={11} fill="#8c8c8c">任意一条指令都能拆成四段</text>
+      <rect x={16} y={34} width={150} height={34} rx={5} fill="#ebf6ff" opacity={0.8} />
+      <rect x={168} y={34} width={130} height={34} rx={5} fill="#fffbef" opacity={0.9} />
+      <rect x={300} y={34} width={150} height={34} rx={5} fill="#f3fff0" opacity={0.9} />
+      <rect x={452} y={34} width={120} height={34} rx={5} fill="#faf0ff" opacity={0.9} />
+      <text x={90} y={57} textAnchor="middle" fontFamily="monospace" fontSize={15} fontWeight={700} fill="#1890ff">i / s / 无</text>
+      <text x={233} y={57} textAnchor="middle" fontFamily="monospace" fontSize={15} fontWeight={700} fill="#fa8c16">动作</text>
+      <text x={375} y={57} textAnchor="middle" fontFamily="monospace" fontSize={15} fontWeight={700} fill="#52c41a">类型 / 变体</text>
+      <text x={512} y={57} textAnchor="middle" fontFamily="monospace" fontSize={15} fontWeight={700} fill="#722ed1">操作数</text>
+
+      {/* 竖线 */}
+      {[90, 233, 375, 512].map((x) => (
+        <line key={x} x1={x} y1={70} x2={x} y2={92} stroke="#bfbfbf" />
+      ))} 
+
+      {/* 下方四张卡 */}
+      {[
+        { x: 8, w: 170, c: '#1890ff', bg: '#f2f9ff', t: '前缀：要不要对象', items: ['i = instance 要对象', 's = static 不要对象', '无前缀 = 其他'] },
+        { x: 186, w: 170, c: '#fa8c16', bg: '#fffbf0', t: '动作：干什么', items: ['move 搬运', 'get / put 读 / 写', 'invoke 调方法', 'if / goto 跳转'] },
+        { x: 364, w: 170, c: '#52c41a', bg: '#f5fff2', t: '类型：操作什么', items: ['-int / -long / -object', '/4 / /16 寄存器位宽', '/lit8 小常数', '-wide 64 位'] },
+        { x: 542, w: 170, c: '#722ed1', bg: '#fbf5ff', t: '操作数：从哪到哪', items: ['第 1 个 = 结果放哪', '后面 = 数据从哪来', '{...} = 方法参数'] },
+      ].map((card) => (
+        <g key={card.t}>
+          <rect x={card.x} y={96} width={card.w} height={96} rx={8} fill={card.bg} stroke={card.c} strokeWidth={1.5} />
+          <text x={card.x + card.w / 2} y={116} textAnchor="middle" fontSize={12} fontWeight={700} fill={card.c}>{card.t}</text>
+          {card.items.map((it, j) => (
+            <text key={j} x={card.x + 10} y={136 + j * 15} fontSize={10.5} fill="#595959" fontFamily="monospace">{it}</text>
+          ))}
+        </g>
+      ))}
+    </svg>
+  </figure>
+);
+
 const CheatsheetPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [activeCat, setActiveCat] = useState<string | null>(null);
@@ -259,7 +304,8 @@ const CheatsheetPage: React.FC = () => {
           你可以直接搜索 opcode 或功能描述。
         </Paragraph>
 
-        <Card size="small" style={{ marginBottom: 16 }}>
+        <NamingFigure />
+      <Card size="small" style={{ marginBottom: 16 }}>
           <Input
             allowClear
             prefix={<SearchOutlined />}

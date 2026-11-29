@@ -1,6 +1,7 @@
 import React from 'react';
 import { Typography, Card, Row, Col, Alert, Table } from 'antd';
 import LessonShell from '../../components/lesson/LessonShell';
+import { FieldMatrixFigure, ArrayOperandFigure } from '../../components/lesson/figures';
 import { PlainTalk, SelfQuiz, TranslateBlock } from '../../components/lesson/explain';
 import CodePane from '../../components/smali/CodePane';
 
@@ -85,6 +86,7 @@ const FieldPage: React.FC = () => (
       <Text strong>get = 读</Text>，<Text strong>put = 写</Text>。剩下的只是类型后缀。
     </PlainTalk>
 
+    <FieldMatrixFigure />
     <Title level={3}>一、字段：4 个字母拼出来的</Title>
     <Row gutter={[10, 10]}>
       {[
@@ -140,6 +142,7 @@ const FieldPage: React.FC = () => (
         { title: 'Java', dataIndex: 'java' },
       ]}
     />
+    <ArrayOperandFigure />
     <Alert
       type="warning"
       showIcon

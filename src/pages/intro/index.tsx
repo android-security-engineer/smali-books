@@ -1,28 +1,10 @@
 import React from 'react';
-import { Typography, Card, Row, Col, Space, Tag, Divider } from 'antd';
+import { Typography, Card, Space, Divider } from 'antd';
 import LessonShell from '../../components/lesson/LessonShell';
 import { TranslateBlock, PlainTalk, StepExplain, SelfQuiz } from '../../components/lesson/explain';
-import CodePane from '../../components/smali/CodePane';
-import JavaPane from '../../components/smali/JavaPane';
+import { PipelineFigure } from '../../components/lesson/figures';
 
 const { Title, Paragraph, Text } = Typography;
-
-const obstacle1 = `// Java 源码
-public int add(int a, int b) { return a + b; }`;
-
-const obstacle2 = `// javap -c 出来的字节码
-public int add(int, int);
-  Code:
-     0: iload_1
-     1: iload_2
-     2: iadd
-     3: ireturn`;
-
-const obstacle3 = `.method public add(II)I
-    .locals 0
-    add-int v0, p1, p2
-    return v0
-.end method`;
 
 const IntroPage: React.FC = () => (
   <LessonShell
@@ -87,46 +69,20 @@ const IntroPage: React.FC = () => (
       逆向工作（改逻辑、去广告、脱壳、找加密）的起点。
     </Paragraph>
 
-    <div style={{ margin: '16px 0' }}>
-      <Space wrap size={[8, 8]} align="center">
-        <Tag color="blue">Java 源码 .java</Tag>
-        <span>→</span>
-        <Tag color="green">.class（JVM 字节码）</Tag>
-        <span>→</span>
-        <Tag color="orange">.dex（Dalvik 字节码，二进制）</Tag>
-        <span>→</span>
-        <Tag color="purple">.smali（文本形式，人能读）</Tag>
-      </Space>
-    </div>
+    <PipelineFigure />
 
     <Title level={3}>二、为什么不能直接用 Java 读懂它？</Title>
     <Paragraph>
       因为一个方法从「人写的代码」变成「机器执行的东西」，中间隔了三层，每一层都丢掉了一部分
       "人能看懂的信息"。看同一个加法方法的三层样子：
     </Paragraph>
-    <Row gutter={16}>
-      <Col xs={24} md={8}>
-        <Card size="small" title={<Tag color="blue">① Java 源码</Tag>} styles={{ body: { padding: 0 } }}>
-          <JavaPane source={obstacle1} />
-        </Card>
-      </Col>
-      <Col xs={24} md={8}>
-        <Card size="small" title={<Tag color="green">② class 字节码</Tag>} styles={{ body: { padding: 0 } }}>
-          <CodePane source={obstacle2} fontSize={12} showLineNumbers={false} />
-        </Card>
-      </Col>
-      <Col xs={24} md={8}>
-        <Card size="small" title={<Tag color="purple">③ Smali</Tag>} styles={{ body: { padding: 0 } }}>
-          <CodePane source={obstacle3} fontSize={12} showLineNumbers />
-        </Card>
-      </Col>
-    </Row>
-    <Paragraph style={{ marginTop: 12 }}>
-      三层越往下，代码离"人话"越远：<Text strong>变量名没了</Text>（只剩 v0/p1 这种编号）、
-      <Text strong>类型名变成了描述符</Text>（<Text code>I</Text> 代表 int）、
-      <Text strong>表达式被拆成了单步操作</Text>（<Text code>a+b</Text> 变成一条 <Text code>add-int</Text>）。
-      Smali 已经是这三层里最接近人的了——但它仍然是"机器的语言"，需要学习才能读懂。
-    </Paragraph>
+    <Card size="small" style={{ background: '#fbfcfe' }}>
+      <Space wrap size={[16, 8]}>
+        <Text><Text strong>变量名</Text> → 没了，只剩 v0、p1</Text>
+        <Text><Text strong>类型</Text> → 变成符号，I 就是 int</Text>
+        <Text><Text strong>表达式</Text> → 拆成单步指令，a+b 变成 add-int</Text>
+      </Space>
+    </Card>
 
     <Divider />
 

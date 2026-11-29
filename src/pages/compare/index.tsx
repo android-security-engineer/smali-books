@@ -5,6 +5,7 @@ import JavaPane from '../../components/smali/JavaPane';
 import CodePane from '../../components/smali/CodePane';
 import { compareEntries, type RichCompareEntry } from '../../data/java-examples';
 import LessonShell from '../../components/lesson/LessonShell';
+import { InvokeResultFigure, ReverseIfFigure } from '../../components/lesson/figures';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
@@ -93,9 +94,13 @@ const ComparePage: React.FC = () => {
           showIcon
           icon={<BulbOutlined />}
           title="学习技巧"
-          description="不要逐行对照。先看 Java 理解「这段代码要干什么」，再找出 Smali 里对应的几条指令，最后问自己「为什么编译器要这样写」。三个问题回答完，这个例子就吃透了。"
-          style={{ marginBottom: 16 }}
+          description="不要逐行对照。先看 Java 理解「这段代码要干什么」，再找出 Smali 里对应的几条指令，最后问自己「为什么编译器要这样写」。先看这两张图，抓住最常见的两个转换："
+          style={{ marginBottom: 8 }}
         />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 0 }}>
+          <InvokeResultFigure />
+          <ReverseIfFigure javaCondition="a > b" smaliCondition="a <= b" />
+        </div>
 
         <Card size="small" style={{ marginBottom: 16 }}>
           <Space wrap>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Typography, Card, Space, Tag, Alert, Button } from 'antd';
+import { Typography, Card, Space, Tag, Row, Col, Button } from 'antd';
 import { RocketOutlined } from '@ant-design/icons';
 import LessonShell from '../../components/lesson/LessonShell';
 import { PlainTalk, SelfQuiz, TranslateBlock } from '../../components/lesson/explain';
@@ -196,28 +196,38 @@ const MistakesPage: React.FC = () => {
             >
               {open && (
                 <div>
-                  <Alert
-                    type="error"
-                    showIcon
-                    title={
-                      <>
-                        <Text strong>❌ 常见错误理解：</Text>
-                        {m.wrong}
-                      </>
-                    }
-                    style={{ marginBottom: 8 }}
-                  />
-                  <Alert
-                    type="success"
-                    showIcon
-                    title={
-                      <>
-                        <Text strong>✅ 正确理解：</Text>
-                        {m.right}
-                      </>
-                    }
-                    style={{ marginBottom: 8 }}
-                  />
+                  <Row gutter={10} style={{ marginBottom: 8 }}>
+                    <Col xs={24} md={12}>
+                      <div
+                        style={{
+                          border: '1px solid #ffccc7',
+                          borderLeft: '4px solid #ff4d4f',
+                          background: '#fff1f0',
+                          borderRadius: 6,
+                          padding: '8px 12px',
+                          height: '100%',
+                        }}
+                      >
+                        <Text strong style={{ color: '#cf1322' }}>❌ 以为是</Text>
+                        <div style={{ fontSize: 13, marginTop: 2 }}>{m.wrong}</div>
+                      </div>
+                    </Col>
+                    <Col xs={24} md={12}>
+                      <div
+                        style={{
+                          border: '1px solid #b7eb8f',
+                          borderLeft: '4px solid #52c41a',
+                          background: '#f6ffed',
+                          borderRadius: 6,
+                          padding: '8px 12px',
+                          height: '100%',
+                        }}
+                      >
+                        <Text strong style={{ color: '#389e0d' }}>✅ 其实是</Text>
+                        <div style={{ fontSize: 13, marginTop: 2 }}>{m.right}</div>
+                      </div>
+                    </Col>
+                  </Row>
                   <Paragraph style={{ fontSize: 13, color: '#595959', marginBottom: 8 }}>
                     <Text strong>为什么会想错：</Text>
                     {m.why}

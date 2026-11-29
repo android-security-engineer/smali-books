@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Typography, Card, Row, Col, Space, Tag, Alert, Button, Steps } from 'antd';
+import { Typography, Card, Row, Col, Space, Tag, Alert, Button } from 'antd';
 import { ExperimentOutlined, RightOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import LessonShell from '../../components/lesson/LessonShell';
 import { PlainTalk, SelfQuiz } from '../../components/lesson/explain';
+import { DecodeFigure } from '../../components/lesson/figures';
 import CodePane from '../../components/smali/CodePane';
 
 const { Paragraph, Text, Title } = Typography;
@@ -126,40 +127,22 @@ const ReadingPage: React.FC = () => {
         学会拆开看，任何一条陌生指令都能读个大概。这三步用熟了，读指令就和读英文单词差不多。
       </PlainTalk>
 
-      <Title level={3}>三步读法</Title>
-      <Steps
-        direction="vertical"
-        size="small"
-        items={[
-          {
-            title: '第 1 步：拆指令名，看"动作"和"类型"',
-            description: (
-              <span>
-                指令名按 <Text code>-</Text> 和 <Text code>/</Text> 切开，前半是动作（move/add/get/invoke/if），
-                后半是类型或变体（int/object/wide/virtual/lit8）。看到 <Text code>add-int</Text> 就知道是"int 加法"。
-              </span>
-            ),
-          },
-          {
-            title: '第 2 步：数操作数，看"从哪来、到哪去"',
-            description: (
-              <span>
-                逗号后面每个都是操作数。大多数指令的第一个操作数是<Text strong>结果放哪</Text>，
-                后面的是<Text strong>数据从哪来</Text>。遇到带尖括号的参数列表说明这是在调方法，前面的寄存器通常是参数。
-              </span>
-            ),
-          },
-          {
-            title: '第 3 步：在心里翻译成一个句子',
-            description: (
-              <span>
-                把它念成 "<Text code>目标 = 源 操作 源</Text>" 这样的句子。
-                念不出来，往往说明对某个操作数的含义还没吃透。
-              </span>
-            ),
-          },
+      <Title level={3}>三步读法：一条指令怎么拆</Title>
+      <DecodeFigure
+        instruction="add-int/lit8 v0, v0, 0x1"
+        pieces={[
+          { text: 'add', kind: 'action' },
+          { text: '-int/lit8', kind: 'type' },
+          { text: ' v0, v0, 0x1', kind: 'operand' },
         ]}
+        translation="v0 = v0 + 1（就是 i++）"
       />
+      <Space wrap size={[16, 8]} style={{ marginBottom: 8 }}>
+        <Tag color="blue">动作：add 加法</Tag>
+        <Tag color="green">类型：-int 整数</Tag>
+        <Tag color="cyan">变体：/lit8 第二个数是小常数</Tag>
+        <Tag color="orange">操作数：结果放 v0，源是 v0 和常数 1</Tag>
+      </Space>
 
       <Title level={3}>动手：一起读六条指令</Title>
       <Paragraph type="secondary">点任意一个，看它怎么被三步拆开。建议先自己心里读一遍，再看。</Paragraph>
