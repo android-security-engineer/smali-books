@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 状态栏服务入口（内网/部署地址，不入库）
+server-url.txt
