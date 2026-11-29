@@ -1,8 +1,9 @@
 import React from 'react';
-import { Typography, Card, Row, Col, Table, Space, Alert, Collapse } from 'antd';
+import { Typography, Card, Row, Col, Space, Alert, Collapse } from 'antd';
 import CodePane from '../../components/smali/CodePane';
 import LessonShell from '../../components/lesson/LessonShell';
 import { DescriptorFigure, MethodSkeletonFigure } from '../../components/lesson/figures';
+import { DirectivesFigure } from '../../components/lesson/miniFigures';
 import { SelfQuiz } from '../../components/lesson/explain';
 
 const { Title, Paragraph, Text } = Typography;
@@ -31,23 +32,6 @@ const registerSample = `.method public static foo(II)I
     add-int v0, p0, p1
     return v0
 .end method`;
-
-const directives: Array<{ d: string; meaning: string; example: string }> = [
-  { d: '.class', meaning: '声明类的访问标志与类名', example: '.class public Lcom/example/Main;' },
-  { d: '.super', meaning: '声明父类', example: '.super Ljava/lang/Object;' },
-  { d: '.source', meaning: '原始源码文件名（调试信息）', example: '.source "Main.java"' },
-  { d: '.implements', meaning: '声明实现的接口', example: '.implements Ljava/lang/Runnable;' },
-  { d: '.field', meaning: '声明字段', example: '.field private name:Ljava/lang/String;' },
-  { d: '.method', meaning: '方法开始，后接访问标志+签名', example: '.method public static main([Ljava/lang/String;)V' },
-  { d: '.end method', meaning: '方法结束', example: '.end method' },
-  { d: '.locals', meaning: '声明局部寄存器个数（不含参数）', example: '.locals 2' },
-  { d: '.registers', meaning: '声明总寄存器个数（含参数）', example: '.registers 5' },
-  { d: '.param', meaning: '给参数起名字（方便阅读，可有可无）', example: '.param p1, "name"' },
-  { d: '.line', meaning: '标记对应 Java 源码行号（调试信息）', example: '.line 12' },
-  { d: '.prologue / .epilogue', meaning: '方法序言/尾声调试标记', example: '.prologue' },
-  { d: '.annotation', meaning: '注解', example: '.annotation runtime Ljava/lang/Override;' },
-  { d: '.catch', meaning: '异常处理区域声明', example: '.catch Ljava/lang/Exception; {:try_start .. :try_end} :handler' },
-];
 
 const SyntaxPage: React.FC = () => {
   return (
@@ -124,22 +108,12 @@ const SyntaxPage: React.FC = () => {
           </Col>
           <Col xs={24} lg={12}>
             <Card title="🔧 常用指令（directive）速览" style={{ height: '100%' }}>
-              <Table
-                size="small"
-                pagination={false}
-                scroll={{ x: 300 }}
-                dataSource={directives}
-                rowKey="d"
-                columns={[
-                  { title: '指令', dataIndex: 'd', width: 150, render: (v) => <Text code style={{ fontSize: 12 }}>{v}</Text> },
-                  { title: '作用', dataIndex: 'meaning', render: (v) => <span style={{ fontSize: 12 }}>{v}</span> },
-                ]}
-                expandable={{
-                  expandedRowRender: (r) => (
-                    <div style={{ fontFamily: 'monospace', fontSize: 11.5, color: '#666' }}>{r.example}</div>
-                  ),
-                }}
-              />
+              <div style={{ background: '#fbfcfe', border: '1px solid #eef0f4', borderRadius: 8, padding: 8 }}>
+                <DirectivesFigure />
+              </div>
+              <div style={{ marginTop: 8, fontSize: 11.5, color: '#8c8c8c' }}>
+                按作用分组：声明、成员、寄存器、异常各一组，比逐条查表更快。
+              </div>
             </Card>
           </Col>
         </Row>
@@ -148,23 +122,54 @@ const SyntaxPage: React.FC = () => {
           <Paragraph type="secondary">
             出现在 <Text code>.class</Text>、<Text code>.field</Text>、<Text code>.method</Text> 后面，可以组合使用。
           </Paragraph>
+          <Alert
+            type="success"
+            showIcon
+            style={{ marginTop: 8, marginBottom: 12 }}
+            title={
+              <Space>
+                <Text code style={{ fontSize: 13 }}>static</Text>
+                <Text strong>是唯一会影响寄存器算法的标志</Text>
+              </Space>
+            }
+            description={
+              <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+                <svg viewBox="0 0 330 38" style={{ width: 330, height: 38 }}>
+                  <rect x={0} y={4} width={62} height={26} rx={4} fill="#fff" stroke="#52c41a" />
+                  <text x={31} y={21} textAnchor="middle" fontSize={9} fill="#389e0d">p0 = 参数1</text>
+                  <text x={70} y={22} fontSize={9.5} fill="#389e0d">静态方法</text>
+                  <text x={150} y={22} fontSize={12} fill="#bfbfbf">|</text>
+                  <rect x={170} y={4} width={62} height={26} rx={4} fill="#fff" stroke="#1890ff" />
+                  <text x={201} y={21} textAnchor="middle" fontSize={9} fill="#096dd9">p0 = this</text>
+                  <text x={240} y={22} fontSize={9.5} fill="#096dd9">实例方法</text>
+                </svg>
+              </div>
+            }
+          />
           <Row gutter={[12, 12]}>
             {[
               ['public', '公开'],
               ['private', '私有'],
               ['protected', '受保护'],
-              ['static', '静态'],
+              ['static', '静态（见上方）'],
               ['final', '不可变/不可重写'],
               ['synchronized', '同步方法'],
               ['native', '本地方法（无方法体）'],
               ['abstract', '抽象方法（无方法体）'],
-              ['constructor', '构造函数（配合 .method 使用）'],
-              ['synthetic', '编译器生成的合成成员'],
+              ['constructor', '构造函数（配合 .method）'],
+              ['synthetic', '编译器生成'],
               ['enum', '枚举'],
             ].map(([flag, meaning]) => (
               <Col xs={12} sm={8} md={6} key={flag}>
-                <div style={{ border: '1px solid #f0f0f0', borderRadius: 6, padding: '8px 10px' }}>
-                  <Text code style={{ fontSize: 12 }}>{flag}</Text>
+                <div
+                  style={{
+                    border: flag === 'static' ? '1.5px solid #52c41a' : '1px solid #f0f0f0',
+                    background: flag === 'static' ? '#f6ffed' : '#fff',
+                    borderRadius: 6,
+                    padding: '8px 10px',
+                  }}
+                >
+                  <Text code style={{ fontSize: 12, color: flag === 'static' ? '#389e0d' : undefined }}>{flag}</Text>
                   <div style={{ fontSize: 12, color: '#888', marginTop: 2 }}>{meaning}</div>
                 </div>
               </Col>

@@ -1,51 +1,14 @@
-import React, { useState } from 'react';
-import { Typography, Card, Row, Col, Table, Alert, Segmented } from 'antd';
+import React from 'react';
+import { Typography, Card, Row, Col, Alert } from 'antd';
 import LessonShell from '../../components/lesson/LessonShell';
 import { PlainTalk, SelfQuiz, TranslateBlock } from '../../components/lesson/explain';
 import InvokeFlowAnim from '../../components/lesson/InvokeFlowAnim';
+import { InvokeKindsFigure, ReturnTypeFigure } from '../../components/lesson/miniFigures';
 import CodePane from '../../components/smali/CodePane';
 import RegisterBoard from '../../components/smali/RegisterBoard';
 import { parseMethod } from '../../engine/parser';
 
 const { Paragraph, Text, Title } = Typography;
-
-const invokeKinds: Array<{ kind: string; plain: string; when: string; java: string; color: string }> = [
-  {
-    kind: 'invoke-virtual',
-    plain: '调用普通实例方法。虚拟机按"对象的真实类型"去找方法（多态就靠它）。',
-    when: '最常用。看到 obj.method() 基本都是它。',
-    java: 'sb.append("x")',
-    color: '#722ed1',
-  },
-  {
-    kind: 'invoke-direct',
-    plain: '直接调用，不做"按对象类型查找"。',
-    when: '构造函数 <init> 和 private 方法。',
-    java: 'new Foo()',
-    color: '#eb2f96',
-  },
-  {
-    kind: 'invoke-static',
-    plain: '调用静态方法。不需要对象。',
-    when: '签名里有 static 的方法。',
-    java: 'Math.max(1, 2)',
-    color: '#1890ff',
-  },
-  {
-    kind: 'invoke-super',
-    plain: '调用父类的实现。',
-    when: 'super.foo() 这种写法。',
-    java: 'super.foo()',
-    color: '#13c2c2',
-  },
-  {
-    kind: 'invoke-interface',
-    plain: '调用接口里声明的方法。',
-    when: '对象变量的类型是接口时。',
-    java: 'list.add(x)',
-    color: '#fa8c16',
-  },
-];
 
 const sampleSmali = `.method public static main()V
     .locals 3
@@ -65,7 +28,6 @@ const sampleSmali = `.method public static main()V
 .end method`;
 
 const InvokePage: React.FC = () => {
-  const [kind, setKind] = useState('invoke-virtual');
     const method = parseMethod(sampleSmali);
 
   return (
@@ -90,6 +52,7 @@ const InvokePage: React.FC = () => {
               options: ['move-result', 'move-result-object', '什么都不用'],
               answer: 0,
               explanation: '返回 int 用 move-result；返回对象才用 move-result-object；返回 void（签名结尾 V）则不需要。',
+              figure: <ReturnTypeFigure />,
             },
             {
               question: '调用构造函数 <init> 用哪种分派？',
@@ -135,27 +98,14 @@ const InvokePage: React.FC = () => {
       <Paragraph type="secondary">
         你不需要背全，但要认识它们。名字里的后半部分就是"怎么找这个方法"。
       </Paragraph>
-      <Segmented
-        options={invokeKinds.map((k) => k.kind.replace('invoke-', ''))}
-        value={kind.replace('invoke-', '')}
-        onChange={(v) => setKind('invoke-' + v)}
-        style={{ marginBottom: 12 }}
-      />
-      {invokeKinds
-        .filter((k) => k.kind === kind)
-        .map((k) => (
-          <Card key={k.kind} style={{ borderLeft: `4px solid ${k.color}` }} title={<Text code>{k.kind}</Text>}>
-            <Paragraph>{k.plain}</Paragraph>
-            <Row gutter={12}>
-              <Col xs={24} md={12}>
-                <Alert type="info" showIcon title="什么时候出现" description={k.when} />
-              </Col>
-              <Col xs={24} md={12}>
-                <Alert type="success" showIcon title="Java 里大概长这样" description={<Text code>{k.java}</Text>} />
-              </Col>
-            </Row>
-          </Card>
-        ))}
+      <figure style={{ margin: '0 0 8px' }}>
+        <div style={{ background: '#fbfcfe', border: '1px solid #eef0f4', borderRadius: 10, padding: 10 }}>
+          <InvokeKindsFigure />
+        </div>
+        <figcaption style={{ marginTop: 6, fontSize: 12, color: '#8c8c8c' }}>
+          五种分派方式并列看：区别只在「怎么找到这个方法」，参数和返回值写法完全一样。
+        </figcaption>
+      </figure>
 
       <Title level={3} style={{ marginTop: 24 }}>
         三、最容易漏的一步：move-result
@@ -202,22 +152,8 @@ const InvokePage: React.FC = () => {
         </Col>
       </Row>
 
-      <div style={{ marginTop: 16 }}>
-        <Table
-          size="small"
-          pagination={false}
-          rowKey={(r) => JSON.stringify(r)}
-          dataSource={[
-            { k: '返回 void（...V）', v: '不需要 move-result' },
-            { k: '返回 32 位数值/引用（...I / ...Z）', v: 'move-result' },
-            { k: '返回对象（...Lxxx;）', v: 'move-result-object' },
-            { k: '返回 64 位（...J / ...D）', v: 'move-result-wide' },
-          ]}
-          columns={[
-            { title: '方法返回类型', dataIndex: 'k' },
-            { title: '调用后要做什么', dataIndex: 'v' },
-          ]}
-        />
+      <div style={{ marginTop: 16, background: '#fbfcfe', border: '1px solid #eef0f4', borderRadius: 10, padding: 10 }}>
+        <ReturnTypeFigure />
       </div>
     </LessonShell>
   );

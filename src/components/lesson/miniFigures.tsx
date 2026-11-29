@@ -26,12 +26,23 @@ const C = {
 };
 
 /** 图框：统一尺寸，让网格排列整齐 */
-export const MiniFig: React.FC<{ w?: number; h?: number; children: React.ReactNode }> = ({
-  w = 260,
-  h = 72,
-  children,
-}) => (
-  <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: h, display: 'block' }}>
+export const MiniFig: React.FC<{
+  w?: number;
+  h?: number;
+  children: React.ReactNode;
+  /** 'card' 用于网格小卡（固定高度，避免被拉伸变形）；'fit' 用于正文大图（按容器宽度等比缩放） */
+  fit?: 'card' | 'fit';
+}> = ({ w = 260, h = 72, children, fit = 'card' }) => (
+  <svg
+    viewBox={`0 0 ${w} ${h}`}
+    style={{
+      width: '100%',
+      height: fit === 'fit' ? 'auto' : h,
+      maxWidth: fit === 'fit' ? w : undefined,
+      display: 'block',
+      margin: fit === 'fit' ? '0 auto' : undefined,
+    }}
+  >
     {children}
   </svg>
 );
@@ -541,3 +552,106 @@ export const QuizDescriptor: React.FC = () => (
 );
 
 export const mapQuizFigure = { QuizRegisterLayout, QuizInvokeFlow, QuizReverseIf, QuizLongTwo, QuizDescriptor };
+
+/** 返回类型 → 该用哪个 move-result 变体（一张对照图替代表格） */
+export const ReturnTypeFigure: React.FC = () => {
+  const rows = [
+    { ret: 'V (void)', suffix: '不需要 move-result', c: C.gray, bg: C.grayBg },
+    { ret: 'I / Z / B / S / C', suffix: 'move-result', c: C.blue, bg: C.blueBg },
+    { ret: 'L…; （对象）', suffix: 'move-result-object', c: C.purple, bg: C.purpleBg },
+    { ret: 'J / D （64 位）', suffix: 'move-result-wide', c: C.orange, bg: C.orangeBg },
+  ];
+  return (
+    <MiniFig w={420} h={132} fit="fit">
+      {rows.map((r, i) => {
+        const y = 6 + i * 31;
+        return (
+          <g key={r.ret}>
+            <rect x={4} y={y} width={140} height={26} rx={5} fill={r.bg} stroke={r.c} strokeWidth={1.2} />
+            <text x={74} y={y + 17} textAnchor="middle" fontSize={10} fontFamily={mono} fill={r.c}>{r.ret}</text>
+            <line x1={148} y1={y + 13} x2={172} y2={y + 13} stroke={r.c} strokeWidth={1.5} />
+            <polygon points={`176,${y + 8} 184,${y + 13} 176,${y + 18}`} fill={r.c} />
+            <text x={190} y={y + 17} fontSize={10.5} fontFamily={mono} fill={r.c} fontWeight={600}>{r.suffix}</text>
+          </g>
+        );
+      })}
+    </MiniFig>
+  );
+};
+
+/** 五种 invoke 分派方式：一张矩阵图，不用逐个点 */
+export const InvokeKindsFigure: React.FC = () => {
+  const kinds = [
+    { k: 'invoke-virtual', how: '按对象真实类型找方法', when: 'obj.method()', java: 'sb.append(x)', c: '#722ed1', bg: '#f9f0ff' },
+    { k: 'invoke-direct', how: '编译期确定目标，不查表', when: '构造函数 / private', java: 'new Foo()', c: '#eb2f96', bg: '#fff0f6' },
+    { k: 'invoke-static', how: '不需要对象', when: '签名带 static', java: 'Math.max()', c: '#1890ff', bg: '#e6f7ff' },
+    { k: 'invoke-super', how: '调父类实现', when: 'super.foo()', java: 'super.foo()', c: '#13c2c2', bg: '#e6fffb' },
+    { k: 'invoke-interface', how: '按接口分派', when: '变量类型是接口', java: 'list.add(x)', c: '#fa8c16', bg: '#fff7e6' },
+  ];
+  return (
+    <MiniFig w={460} h={168} fit="fit">
+      <MiniLabel x={4} y={12} text="名字后半部分 = 「怎么找到这个方法」" size={10} color={C.gray} />
+      {kinds.map((k, i) => {
+        const y = 20 + i * 29;
+        return (
+          <g key={k.k}>
+            <rect x={4} y={y} width={452} height={25} rx={5} fill={k.bg} stroke={k.c} strokeWidth={1.1} />
+            <text x={12} y={y + 16} fontSize={9.5} fontFamily={mono} fill={k.c} fontWeight={700}>{k.k}</text>
+            <text x={118} y={y + 16} fontSize={9.5} fill="#262626">{k.how}</text>
+            <text x={270} y={y + 16} fontSize={9} fill={C.gray}>{k.when}</text>
+            <text x={372} y={y + 16} fontSize={9} fontFamily={mono} fill={k.c}>{k.java}</text>
+          </g>
+        );
+      })}
+      <MiniLabel x={4} y={166} text="颜色最深的 invoke-virtual 用得最多" size={9} color={C.gray} />
+    </MiniFig>
+  );
+};
+
+/** 常用 directive 速览图：按"作用层"分组，替代 13 行文字表格 */
+export const DirectivesFigure: React.FC = () => {
+  const groups = [
+    {
+      title: '声明类 / 文件',
+      c: '#8c8c8c',
+      items: ['.class 类名', '.super 父类', '.source 文件名', '.implements 接口'],
+    },
+    {
+      title: '成员声明',
+      c: '#eb2f96',
+      items: ['.field 字段', '.method 开始', '.end method 结束', '.annotation 注解'],
+    },
+    {
+      title: '寄存器 / 调试',
+      c: '#52c41a',
+      items: ['.locals 局部数', '.registers 总数', '.param 参数名', '.line 行号'],
+    },
+    {
+      title: '异常处理',
+      c: '#fa8c16',
+      items: ['.catch 捕获区', '.prologue 序言'],
+    },
+  ];
+  return (
+    <MiniFig w={500} h={150} fit="fit">
+      {groups.map((g, i) => {
+        const y = 4 + i * 37;
+        return (
+          <g key={g.title}>
+            <rect x={2} y={y} width={104} height={30} rx={5} fill={g.c} opacity={0.12} />
+            <text x={54} y={y + 19} textAnchor="middle" fontSize={9} fontWeight={700} fill={g.c}>{g.title}</text>
+            {g.items.map((it, j) => {
+              const col = j < 2 ? 0 : 1;
+              const row = j < 2 ? j : j - 2;
+              const x = 114 + col * 192;
+              const yy = y + row * 15;
+              return (
+                <text key={it} x={x} y={yy + 10} fontSize={8.5} fontFamily={mono} fill="#595959">{it}</text>
+              );
+            })}
+          </g>
+        );
+      })}
+    </MiniFig>
+  );
+};
